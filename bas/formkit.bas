@@ -43,6 +43,7 @@ TYPE fkLayoutType
     lastY AS LONG
     lastW AS LONG
     lastH AS LONG
+    bottom AS LONG ' foot of the panel; 0 = the window
 END TYPE
 
 ' What a Next... statement asked for, until the next widget takes it.
@@ -64,7 +65,8 @@ END TYPE
 DIM SHARED fkgLay AS fkLayoutType
 DIM SHARED fkgNext AS fkNextType, fkgCur AS fkNextType, fkgNoNext AS fkNextType
 DIM SHARED fkgNextHint AS STRING, fkgNextTip AS STRING, fkgNextId AS STRING
-DIM SHARED fkgCurHint AS STRING
+DIM SHARED fkgCurHint AS STRING, fkgNextIcon AS STRING, fkgCurIcon AS STRING
+DIM SHARED fkgNextList AS STRING, fkgCurList AS STRING, fkgNextMask AS STRING, fkgCurMask AS STRING
 DIM SHARED fkgRowW(1 TO 32) AS LONG
 
 ' the window
@@ -75,6 +77,7 @@ DIM SHARED fkgBusyAt AS DOUBLE, fkgCursor AS STRING, fkgScope AS STRING
 
 ' input of this frame
 DIM SHARED fkgMx AS LONG, fkgMy AS LONG, fkgDown AS LONG, fkgPress AS LONG, fkgRelease AS LONG
+DIM SHARED fkgRight AS LONG, fkgRightDown AS LONG, fkgTabFrame AS LONG
 DIM SHARED fkgWheel AS LONG, fkgDouble AS LONG, fkgPressAt AS DOUBLE, fkgPressX AS LONG, fkgPressY AS LONG
 DIM SHARED fkgKeyN AS LONG, fkgMod AS LONG, fkgByKey AS LONG
 DIM SHARED fkgKey(1 TO 64) AS LONG, fkgKeyMod(1 TO 64) AS LONG
@@ -83,6 +86,7 @@ DIM SHARED fkgKey(1 TO 64) AS LONG, fkgKeyMod(1 TO 64) AS LONG
 DIM SHARED fkgSlotN AS LONG, fkgSlotHint AS LONG
 DIM SHARED fkgsKey(1 TO 600) AS STRING, fkgsFrame(1 TO 600) AS LONG
 DIM SHARED fkgsCaret(1 TO 600) AS LONG, fkgsAnchor(1 TO 600) AS LONG, fkgsScroll(1 TO 600) AS LONG
+DIM SHARED fkgsMemo(1 TO 600) AS STRING, fkgsTime(1 TO 600) AS DOUBLE
 DIM SHARED fkgOrder(1 TO 600) AS LONG, fkgOrderN AS LONG
 DIM SHARED fkgFocus AS LONG, fkgActive AS LONG, fkgPart AS LONG, fkgGrab AS LONG
 
@@ -91,10 +95,38 @@ DIM SHARED fkgS AS LONG, fkgX AS LONG, fkgY AS LONG, fkgWw AS LONG, fkgHh AS LON
 DIM SHARED fkgHover AS LONG, fkgFocused AS LONG, fkgHit AS LONG, fkgOff AS LONG
 DIM SHARED fkgChanged AS LONG, fkgSubmitted AS LONG, fkgHeader AS LONG, fkgBar AS LONG
 
+' animation: the speed, the length of the last frame, the values that widgets follow,
+' the picture that fades away
+DIM SHARED fkgMotion AS DOUBLE, fkgTick AS DOUBLE, fkgFresh AS LONG, fkgIsNew AS LONG, fkgHeat AS SINGLE, fkgPopSince AS DOUBLE, fkgPopSeen AS DOUBLE
+DIM SHARED fkgsEase(1 TO 3, 1 TO 600) AS SINGLE, fkgsFrom(1 TO 600) AS DOUBLE, fkgsTo(1 TO 600) AS DOUBLE, fkgsLong(1 TO 600) AS DOUBLE
+DIM SHARED fkgsGlide(1 TO 600) AS DOUBLE, fkgNextEnter AS STRING, fkgNextAfter AS DOUBLE
+DIM SHARED fkgFadeImg AS LONG, fkgFadeAt AS DOUBLE, fkgFadeLong AS DOUBLE, fkgToastAt AS DOUBLE, fkgDialogAt AS DOUBLE, fkgClean AS LONG
+DIM SHARED fkgChartAt(1 TO 12) AS DOUBLE, fkgSizedAt AS DOUBLE
+fkgMotion = 1
+
+' bars along the edges: where they end, and the height of the status bar
+DIM SHARED fkgDock AS LONG, fkgDockX AS LONG, fkgFoot AS LONG, fkgFootNew AS LONG
+
+' layouts put aside by panels and dialogs, the open dialogs, the open scroll box
+DIM SHARED fkgKeepN AS LONG, fkgKeep(1 TO 24) AS fkLayoutType, fkgKeepC(1 TO 24, 1 TO 4) AS LONG, fkgKeepRow(1 TO 24, 1 TO 32) AS LONG
+DIM SHARED fkgDlgN AS LONG, fkgdKey(1 TO 8) AS STRING, fkgdScope(1 TO 8) AS STRING, fkgdFocus(1 TO 8) AS LONG
+DIM SHARED fkgdStarted(1 TO 8) AS LONG, fkgdTurn(1 TO 8) AS LONG, fkgdDone(1 TO 8) AS LONG, fkgdQuit(1 TO 8) AS LONG, fkgdScroll(1 TO 8) AS LONG
+DIM SHARED fkgdBack(1 TO 8) AS LONG, fkgdWork(1 TO 8) AS LONG, fkgFolder AS STRING
+DIM SHARED fkgScrollSlot AS LONG, fkgScrollX AS LONG, fkgScrollY AS LONG, fkgScrollW AS LONG, fkgScrollH AS LONG
+
+' the cell of a grid that is being changed
+DIM SHARED fkgEditSlot AS LONG, fkgEditRow AS LONG, fkgEditCol AS LONG, fkgEditText AS STRING, fkgGridCol AS LONG
+
+' icons and words of the program, charts kept as images
+DIM SHARED fkgIconN AS LONG, fkgIconName(1 TO 64) AS STRING, fkgIconShape(1 TO 64) AS STRING
+DIM SHARED fkgWordN AS LONG, fkgWordOf(1 TO 64) AS STRING, fkgWordShown(1 TO 64) AS STRING
+DIM SHARED fkgChartKey(1 TO 12) AS STRING, fkgChartImg(1 TO 12) AS LONG, fkgChartUsed(1 TO 12) AS LONG
+
 ' popup list (combo box or menu), toast and tip, drawn over the rest
 DIM SHARED fkgPopup AS LONG, fkgPopKind AS LONG, fkgPopItems AS STRING, fkgPopAt AS LONG
 DIM SHARED fkgPopX AS LONG, fkgPopY AS LONG, fkgPopW AS LONG, fkgPopH AS LONG
 DIM SHARED fkgPopHot AS LONG, fkgPopTop AS LONG, fkgPopNew AS LONG, fkgPopValue AS LONG
+DIM SHARED fkgPickText AS STRING, fkgPickInk AS _UNSIGNED LONG
 DIM SHARED fkgPickSlot AS LONG, fkgPick AS LONG, fkgMenuName AS STRING
 DIM SHARED fkgCancelled AS LONG, fkgToast AS STRING, fkgToastEnd AS DOUBLE
 DIM SHARED fkgTip AS STRING, fkgTipSlot AS LONG, fkgTipAt AS DOUBLE, fkgTipSeen AS LONG
@@ -107,7 +139,7 @@ DIM SHARED fkgLineN AS LONG, fkgWrapText AS STRING, fkgWrapW AS LONG, fkgWrapFon
 REDIM SHARED fkgLineA(1 TO 64) AS LONG, fkgLineL(1 TO 64) AS LONG
 
 ' fonts: handle, the one for Thai, text size, cell height, baseline, tone lift
-DIM SHARED fkgFontSet AS LONG, fkgPx AS LONG, fkgCpLen AS LONG
+DIM SHARED fkgFontSet AS LONG, fkgFontAge AS LONG, fkgPx AS LONG, fkgCpLen AS LONG
 DIM SHARED fkgFontFile(1 TO 2) AS STRING, fkgThaiFile(1 TO 2) AS STRING
 DIM SHARED fkgfMain(1 TO 4) AS LONG, fkgfThai(1 TO 4) AS LONG, fkgfPx(1 TO 4) AS LONG
 DIM SHARED fkgfCell(1 TO 4) AS LONG, fkgfBase(1 TO 4) AS LONG, fkgfCap(1 TO 4) AS LONG
@@ -118,6 +150,7 @@ DIM SHARED fkgtInk(1 TO 700) AS _UNSIGNED LONG, fkgtImg(1 TO 700) AS LONG, fkgtW
 DIM SHARED fkgtUsed(1 TO 700) AS LONG, fkgStripN AS LONG, fkgStripHint AS LONG
 
 ' drawing
+DIM SHARED fkgOldDest AS LONG, fkgOldC1 AS LONG, fkgOldC2 AS LONG, fkgOldC3 AS LONG, fkgOldC4 AS LONG
 DIM SHARED fkgClipX1 AS LONG, fkgClipY1 AS LONG, fkgClipX2 AS LONG, fkgClipY2 AS LONG
 DIM SHARED fkgCover(0 TO 24, 0 TO 23, 0 TO 23) AS INTEGER
 ' fkgt... is the theme; fkgc... is the theme with the style of the widget being drawn
@@ -156,6 +189,8 @@ END SUB
 ' and clears the window. 0 once the user has closed the window. Inside the loop,
 ' LINE, _PUTIMAGE and the other drawing statements draw on the window too.
 FUNCTION FormOpen%
+    ' a loop of DialogOpen that was left with EXIT DO
+    DO WHILE fkgDlgN > 0: fkDialogEnd: LOOP
     IF fkgStarted THEN fkFinishFrame
     IF fkgQuit AND fkgStarted THEN
         fkgStarted = 0
@@ -165,6 +200,8 @@ FUNCTION FormOpen%
     END IF
     fkgStarted = -1
     fkStartFrame
+    fkgKeepN = 0: fkgScrollSlot = 0
+    fkgDock = 0: fkgDockX = 0: fkgFoot = fkgFootNew: fkgFootNew = 0
     fkFill 0, 0, fkgW, fkgH, fkgcBack
     ColumnAt fkU&(16), fkU&(16), fkgW - 2 * fkU&(16)
     FormOpen% = -1
@@ -204,6 +241,8 @@ END FUNCTION
 
 ' "light" (the default) or "dark": sets all the colours of the theme.
 SUB FormTheme (name AS STRING)
+    DIM was AS _UNSIGNED LONG
+    was = fkgtColor(1)
     fkgThemeSet = -1
     IF LCASE$(name) = "dark" THEN
         fkgtColor(1) = _RGB32(16, 21, 46)
@@ -222,6 +261,7 @@ SUB FormTheme (name AS STRING)
         fkgtColor(6) = _RGB32(30, 94, 190)
         fkgtColor(7) = _RGB32(54, 146, 38)
     END IF
+    IF fkgtColor(1) <> was THEN FormFade
     fkTheme
 END SUB
 
@@ -317,6 +357,7 @@ SUB ColumnAt (x AS LONG, y AS LONG, w AS LONG)
     DIM fresh AS fkLayoutType
     fkgLay = fresh
     fkgLay.x = x: fkgLay.y = y: fkgLay.w = w
+    fkgLay.bottom = 0
 END SUB
 
 ' A box with a title; the next widgets go down inside it. title may be "".
@@ -331,6 +372,7 @@ SUB PanelAt (title AS STRING, x AS LONG, y AS LONG, w AS LONG, h AS LONG)
     ELSE
         ColumnAt x + pad, y + pad, w - 2 * pad
     END IF
+    fkgLay.bottom = y + h - pad
 END SUB
 
 ' The next count widgets share one row, all the same width.
@@ -399,6 +441,109 @@ SUB DividerLine
     fkFill fkgLay.x, fkgLay.y + fkU&(2), fkgLay.w, 1, fkgcLine
     fkgLay.y = fkgLay.y + fkU&(5) + fkU&(10)
 END SUB
+
+' A box with a title that takes its place in the column or the row, h high; h = 0
+' goes down to the foot of the window. The next widgets go inside it, until
+' PanelEnd.
+'   RowOf 2
+'   PanelBox "Left", 200
+'       Label "in the left one"
+'   PanelEnd
+'   PanelBox "Right", 200
+'       Label "in the right one"
+'   PanelEnd
+SUB PanelBox (title AS STRING, OPTIONAL h AS LONG = 0)
+    DIM high AS LONG
+    high = h
+    IF high <= 0 THEN high = SpaceBelow&
+    IF high < fkU&(40) THEN high = fkU&(40)
+    fkPlain "panelat", 0, high
+    fkPush
+    PanelAt title, fkgX, fkgY, fkgWw, fkgHh
+    fkgLay.lastX = fkgX: fkgLay.lastY = fkgY: fkgLay.lastW = fkgWw: fkgLay.lastH = fkgHh
+END SUB
+
+' Ends a PanelBox: the next widget goes below or beside it.
+SUB PanelEnd
+    fkPop
+END SUB
+
+' A part of the column that scrolls, h high (0: down to the foot of the window).
+' Anything may be in it, until ScrollEnd.
+SUB ScrollBox (OPTIONAL h AS LONG = 0)
+    DIM high AS LONG, s AS LONG
+    high = h
+    IF high <= 0 THEN high = SpaceBelow&
+    IF high < fkU&(40) THEN high = fkU&(40)
+    s = fkSlot&(fkgScope + "scrollbox:" + fkgNextId)
+    fkPlain "scrollbox", 0, high
+    fkPush
+    fkgScrollSlot = s: fkgScrollX = fkgX: fkgScrollY = fkgY: fkgScrollW = fkgWw: fkgScrollH = fkgHh
+    fkClip fkgX, fkgY, fkgWw, fkgHh
+    ColumnAt fkgX, fkgY - fkgsScroll(s), fkgWw - fkU&(14)
+END SUB
+
+' Ends a ScrollBox.
+SUB ScrollEnd
+    DIM s AS LONG, total AS LONG, bx AS LONG
+    s = fkgScrollSlot
+    IF s = 0 THEN EXIT SUB
+    fkCloseRow
+    total = fkgLay.y + fkgsScroll(s) - fkgScrollY - fkU&(10)
+    fkTheme
+    fkgS = s: fkgOff = 0: fkgX = fkgScrollX: fkgY = fkgScrollY: fkgWw = fkgScrollW: fkgHh = fkgScrollH
+    fkgHover = (fkInside&(fkgX, fkgY, fkgWw, fkgHh) AND fkgPopup = 0 AND (fkgActive = 0 OR fkgActive = s))
+    bx = fkgX + fkgWw - fkU&(7)
+    IF fkgPress AND fkgHover AND fkgMx >= bx - fkU&(3) THEN fkgActive = s: fkgPart = 0
+    fkgsScroll(s) = fkScrollBar&(bx, fkgY, fkU&(6), fkgHh, total, fkgHh, fkgsScroll(s), fkU&(60), fkgY, fkgHh)
+    fkgScrollSlot = 0
+    fkPop
+END SUB
+
+' A title to click that shows or hides what follows: more = ExpandBox("More", more).
+FUNCTION ExpandBox& (text AS STRING, value AS LONG)
+    DIM now AS LONG, mark AS STRING
+    fkWidget "expandbox", text, 0, fkU&(34), -1
+    now = (value <> 0)
+    IF fkgHit THEN now = NOT now: fkgChanged = -1
+    IF fkgHover THEN fkRound fkgX, fkgY, fkgWw, fkgHh, fkgRound, fkMix~&(fkgcBack, fkgcInk, .06)
+    fkRing fkgX, fkgY, fkgWw, fkgHh, fkgRound
+    mark = "right"
+    IF now THEN mark = "down"
+    fkIcon mark, fkgX + fkU&(4), fkgY + fkgHh \ 2, 0, fkgcMuted
+    fkText fkgX + fkU&(28), fkgY + fkgHh \ 2, fkFit$(text, fkgBold, fkgWw - fkU&(32)), fkgBold, fkInk~&
+    IF fkgHit THEN FormFade
+    ExpandBox& = now
+END FUNCTION
+
+' A bar to drag between two parts of the window. The value is its x:
+'   leftW = SplitBar(leftW, 40, 400, 120, 500)
+' is a bar from y = 40, 400 high, that stays between 120 and 500.
+FUNCTION SplitBar& (value AS LONG, y AS LONG, h AS LONG, low AS LONG, high AS LONG)
+    DIM now AS LONG, ink AS _UNSIGNED LONG
+    now = fkClamp#(value, low, high)
+    NextAt now - fkU&(4), y, fkU&(9), h
+    fkWidget "splitbar", "", 0, h, 0
+    IF fkgPress AND fkgHover THEN fkgGrab = fkgMx - now
+    IF fkgActive = fkgS AND fkgDown <> 0 THEN now = fkClamp#(fkgMx - fkgGrab, low, high)
+    IF now <> value THEN fkgChanged = -1
+    ink = fkgcLine
+    IF fkgHover OR fkgActive = fkgS THEN ink = fkgcAccent: fkCursor "HORIZONTAL"
+    fkFill now - 1, y, 2, h, ink
+    SplitBar& = now
+END FUNCTION
+
+' Height that is free from here to the foot of the panel or the window:
+'   NextHeight SpaceBelow
+FUNCTION SpaceBelow&
+    DIM h AS LONG, y AS LONG
+    h = fkgLay.bottom
+    IF h = 0 THEN h = fkgH - fkgFoot - fkU&(16)
+    y = fkgLay.y
+    h = h - y
+    IF h < fkU&(20) THEN h = fkU&(20)
+    SpaceBelow& = h
+END FUNCTION
 
 ' Puts the next widget at (x, y); w and h may be left out. The column goes on as
 ' if the widget were not there.
@@ -581,14 +726,26 @@ END SUB
 
 ' A bar filled from 0 to 1.
 SUB ProgressBar (part AS DOUBLE)
-    DIM p AS DOUBLE, h AS LONG, w AS LONG
-    p = part
+    DIM p AS DOUBLE, h AS LONG, w AS LONG, x AS LONG, a AS DOUBLE, id AS STRING
+    p = part: id = fkgNextId
     IF p < 0 THEN p = 0
     IF p > 1 THEN p = 1
     fkPlain "progressbar", 0, fkU&(16)
     h = fkU&(8)
     fkRound fkgX, fkgY + (fkgHh - h) \ 2, fkgWw, h, h \ 2, fkMix~&(fkgcLine, fkgcFace, .25)
-    w = CLNG(fkgWw * p)
+    IF part < 0 THEN
+        ' nobody knows how long: a piece that runs along the bar
+        a = fkgNow - INT(fkgNow / 1.4) * 1.4: a = a / 1.4 * 1.3 - .3
+        fkgBusyAt = fkgNow
+        w = CLNG(fkgWw * .3): x = fkgX + CLNG(fkgWw * a)
+        IF x < fkgX THEN w = w - (fkgX - x): x = fkgX
+        IF x + w > fkgX + fkgWw THEN w = fkgX + fkgWw - x
+        IF w > 0 THEN fkRound x, fkgY + (fkgHh - h) \ 2, w, h, h \ 2, fkgcAccent
+        EXIT SUB
+    END IF
+    fkgS = fkSlot&(fkgScope + "progressbar:" + id): fkgIsNew = fkgFresh
+    w = CLNG(fkgWw * fkEase!(2, p, .3))
+    fkgS = 0
     IF w > 0 THEN
         IF w < h THEN w = h
         fkRound fkgX, fkgY + (fkgHh - h) \ 2, w, h, h \ 2, fkgcGood
@@ -611,21 +768,14 @@ END FUNCTION
 
 ' A box to tick: done = CheckBox("Done", done). The value is 0 or -1.
 FUNCTION CheckBox& (text AS STRING, value AS LONG)
-    DIM now AS LONG, b AS LONG, by AS LONG, r AS LONG, ink AS _UNSIGNED LONG
+    DIM now AS LONG, b AS LONG, by AS LONG, r AS LONG
     b = fkU&(19)
     fkWidget "checkbox", text, b + fkU&(9) + fkSpan&(text, fkgBody, LEN(text)), fkU&(26), -1
     now = (value <> 0)
     IF fkgHit THEN now = NOT now: fkgChanged = -1
     by = fkgY + (fkgHh - b) \ 2: r = fkU&(4)
     IF fkgRound < r THEN r = fkgRound
-    IF now THEN
-        ink = fkShade~&(fkgcAccent)
-        fkRound fkgX, by, b, b, r, ink
-        fkStroke fkgX + b * .25, by + b * .52, fkgX + b * .43, by + b * .71, b * .11, fkgcOnAccent
-        fkStroke fkgX + b * .43, by + b * .71, fkgX + b * .76, by + b * .31, b * .11, fkgcOnAccent
-    ELSE
-        fkBox fkgX, by, b, b, r, fkgcFace, fkEdge~&
-    END IF
+    fkTick fkgX, by, b, r, fkEase!(2, ABS(now), .16)
     fkRing fkgX, by, b, b, r
     fkText fkgX + b + fkU&(9), fkgY + fkgHh \ 2, fkFit$(text, fkgBody, fkgWw - b - fkU&(9)), fkgBody, fkInk~&
     CheckBox& = now
@@ -633,17 +783,15 @@ END FUNCTION
 
 ' An on/off switch. The value is 0 or -1.
 FUNCTION SwitchBox& (text AS STRING, value AS LONG)
-    DIM now AS LONG, w AS LONG, h AS LONG, y AS LONG, k AS LONG, x AS LONG, ink AS _UNSIGNED LONG
+    DIM now AS LONG, w AS LONG, h AS LONG, y AS LONG, k AS LONG, x AS LONG, ink AS _UNSIGNED LONG, part AS SINGLE
     w = fkU&(38): h = fkU&(21)
     fkWidget "switchbox", text, w + fkU&(10) + fkSpan&(text, fkgBody, LEN(text)), fkU&(26), -1
     now = (value <> 0)
     IF fkgHit THEN now = NOT now: fkgChanged = -1
     y = fkgY + (fkgHh - h) \ 2: k = h - 2 * fkU&(3)
-    IF now THEN
-        ink = fkgcGood: x = fkgX + w - k - fkU&(3)
-    ELSE
-        ink = fkMix~&(fkgcMuted, fkgcFace, .3): x = fkgX + fkU&(3)
-    END IF
+    part = fkEase!(2, ABS(now), .22)
+    ink = fkMix~&(fkMix~&(fkgcMuted, fkgcFace, .3), fkgcGood, part)
+    x = fkgX + fkU&(3) + CLNG((w - k - 2 * fkU&(3)) * part)
     fkRound fkgX, y, w, h, h \ 2, fkShade~&(ink)
     fkRound x, y + fkU&(3), k, k, k \ 2, fkgcFace
     fkRing fkgX, y, w, h, h \ 2
@@ -655,18 +803,21 @@ END FUNCTION
 '   size = RadioButton("Small", size, 1)
 '   size = RadioButton("Large", size, 2)
 FUNCTION RadioButton& (text AS STRING, value AS LONG, mine AS LONG)
-    DIM now AS LONG, b AS LONG, by AS LONG, d AS LONG
+    DIM now AS LONG, b AS LONG, by AS LONG, d AS LONG, part AS SINGLE
     b = fkU&(19)
     fkWidget "radiobutton", text, b + fkU&(9) + fkSpan&(text, fkgBody, LEN(text)), fkU&(26), -1
     now = value
     IF fkgHit AND value <> mine THEN now = mine: fkgChanged = -1
     by = fkgY + (fkgHh - b) \ 2
-    IF now = mine THEN
-        fkRound fkgX, by, b, b, b \ 2, fkShade~&(fkgcAccent)
-        d = fkU&(7)
+    part = fkEase!(2, ABS(now = mine), .16)
+    IF part < 1 THEN fkBox fkgX, by, b, b, b \ 2, fkgcFace, fkEdge~&
+    IF part > 0 THEN
+        d = CLNG(b * part)
+        IF (b - d) MOD 2 THEN d = d + 1
+        fkRound fkgX + (b - d) \ 2, by + (b - d) \ 2, d, d, d \ 2, fkShade~&(fkgcAccent)
+        d = fkU&(7) * part
+        IF (b - d) MOD 2 THEN d = d + 1
         fkRound fkgX + (b - d) \ 2, by + (b - d) \ 2, d, d, d \ 2, fkgcOnAccent
-    ELSE
-        fkBox fkgX, by, b, b, b \ 2, fkgcFace, fkEdge~&
     END IF
     fkRing fkgX, by, b, b, b \ 2
     fkText fkgX + b + fkU&(9), fkgY + fkgHh \ 2, fkFit$(text, fkgBody, fkgWw - b - fkU&(9)), fkgBody, fkInk~&
@@ -701,6 +852,9 @@ FUNCTION SliderBar# (text AS STRING, value AS DOUBLE, low AS DOUBLE, high AS DOU
     fkText fkgX, fkgY + lab \ 2 - fkU&(2), fkFit$(text, fkgSmall, fkgWw - fkSpan&(show, fkgSmall, LEN(show)) - 8), fkgSmall, fkgcMuted
     part = 0
     IF high > low THEN part = (now - low) / (high - low)
+    ' a drag is followed at once, a key or another value softly
+    IF fkgActive = fkgS THEN fkgIsNew = -1
+    part = fkEase!(2, part, .14)
     kx = fkgX + CLNG(tw * part)
     ty = fkgY + lab + (fkgHh - lab) \ 2
     fkRound fkgX, ty - fkU&(2), fkgWw, fkU&(4), fkU&(2), fkMix~&(fkgcLine, fkgcFace, .1)
@@ -739,13 +893,14 @@ FUNCTION TabBar& (names AS STRING, value AS LONG)
         ink = fkgcMuted
         IF now = i THEN
             ink = fkInk~&
-            fkFill x, fkgY + fkgHh - fkU&(3), w, fkU&(3), fkShade~&(fkgcAccent)
+            fkFill fkgX + CLNG(fkEase!(2, x - fkgX, .22)), fkgY + fkgHh - fkU&(3), CLNG(fkEase!(3, w, .22)), fkU&(3), fkgcAccent
             fkRing x + fkU&(3), fkgY + fkU&(4), w - fkU&(6), fkgHh - fkU&(11), fkU&(4)
         END IF
         fkText x + fkU&(14), fkgY + fkgHh \ 2 - fkU&(1), one, fkgBody, ink
         x = x + w
     NEXT
     fkgHit = 0
+    IF fkgChanged THEN FormFade
     TabBar& = now
 END FUNCTION
 
@@ -780,6 +935,260 @@ FUNCTION ComboBox& (text AS STRING, items AS STRING, value AS LONG)
     ComboBox& = now
 END FUNCTION
 
+' Text to click, like a link on a page; -1 when it is clicked.
+FUNCTION LinkText% (text AS STRING)
+    DIM w AS LONG, ink AS _UNSIGNED LONG
+    w = fkSpan&(text, fkgBody, LEN(text))
+    fkWidget "linktext", text, w, fkU&(24), -1
+    ink = fkShade~&(fkgcAccent)
+    IF w > fkgWw THEN w = fkgWw
+    fkText fkgX, fkgY + fkgHh \ 2, fkFit$(text, fkgBody, fkgWw), fkgBody, ink
+    IF fkgHover THEN fkFill fkgX, fkgY + fkgHh \ 2 + fkU&(9), w, 1, ink: fkCursor "LINK"
+    fkRing fkgX, fkgY, w, fkgHh, fkgRound
+    LinkText% = (fkgHit <> 0)
+END FUNCTION
+
+' A date, chosen from a calendar that opens: day$ = DateBox("Date", day$). The value
+' is "2026-12-31" or ""; the form of DATE$ is understood too.
+FUNCTION DateBox$ (text AS STRING, value AS STRING)
+    DIM now AS STRING, lab AS LONG, fy AS LONG, fh AS LONG, show AS STRING, ink AS _UNSIGNED LONG, y AS LONG, m AS LONG, d AS LONG
+    IF text <> "" THEN lab = fkU&(20)
+    fkWidget "datebox", text, 0, lab + fkU&(34), -1
+    fy = fkgY + lab: fh = fkgHh - lab
+    now = fkDate$(value)
+    IF fkgPickSlot = fkgS THEN
+        IF fkgPickText <> now THEN now = fkgPickText: fkgChanged = -1
+        fkgPickSlot = 0
+    END IF
+    IF fkgHit THEN
+        show = now
+        IF show = "" THEN show = fkDate$(DATE$)
+        fkOpenPopup 3, show, fkgX, fy + fh + fkU&(3), fkU&(266), 0
+        fkgPopAt = fy: fkgPickText = show
+        fkgsScroll(fkgS) = VAL(LEFT$(show, 4)) * 12 + VAL(MID$(show, 6, 2)) - 1
+    END IF
+    fkFieldLabel text
+    fkBox fkgX, fy, fkgWw, fh, fkgRound, fkgcFace, fkEdge~&
+    fkRing fkgX, fy, fkgWw, fh, fkgRound
+    ink = fkInk~&
+    IF now = "" THEN
+        show = fkgCurHint: ink = fkgcMuted
+    ELSE
+        y = VAL(LEFT$(now, 4)): m = VAL(MID$(now, 6, 2)): d = VAL(MID$(now, 9, 2))
+        show = LTRIM$(STR$(d)) + " " + fkMonth$(m) + STR$(y)
+    END IF
+    fkText fkgX + fkU&(11), fy + fh \ 2, fkFit$(show, fkgBody, fkgWw - fkU&(42)), fkgBody, ink
+    fkIcon "calendar", fkgX + fkgWw - fkU&(27), fy + fh \ 2, 0, fkgcMuted
+    DateBox$ = now
+END FUNCTION
+
+' A month that is always open: day$ = CalendarBox(day$).
+FUNCTION CalendarBox$ (value AS STRING)
+    DIM now AS STRING, pick AS STRING, show AS STRING
+    fkWidget "calendarbox", "", fkU&(266), fkU&(266), -1
+    now = fkDate$(value)
+    IF fkgsScroll(fkgS) = 0 OR fkgsMemo(fkgS) <> now THEN
+        show = now
+        IF show = "" THEN show = fkDate$(DATE$)
+        fkgsMemo(fkgS) = now
+        fkgsScroll(fkgS) = VAL(LEFT$(show, 4)) * 12 + VAL(MID$(show, 6, 2)) - 1
+    END IF
+    fkBox fkgX, fkgY, fkgWw, fkgHh, fkgRound, fkgcFace, fkEdge~&
+    fkRing fkgX, fkgY, fkgWw, fkgHh, fkgRound
+    pick = now
+    IF fkCalendar&(fkgS, fkgX, fkgY, fkgWw, pick, fkgHover, fkgFocused) THEN
+        IF pick <> now THEN now = pick: fkgChanged = -1: fkgsMemo(fkgS) = now
+    END IF
+    CalendarBox$ = now
+END FUNCTION
+
+' A colour, chosen from a palette that opens: ink~& = ColorBox("Ink", ink~&).
+FUNCTION ColorBox~& (text AS STRING, value AS _UNSIGNED LONG)
+    DIM now AS _UNSIGNED LONG, lab AS LONG, fy AS LONG, fh AS LONG, b AS LONG
+    IF text <> "" THEN lab = fkU&(20)
+    fkWidget "colorbox", text, 0, lab + fkU&(34), -1
+    fy = fkgY + lab: fh = fkgHh - lab
+    now = value
+    IF fkgPickSlot = fkgS THEN
+        IF fkgPickInk <> now THEN now = fkgPickInk: fkgChanged = -1
+        fkgPickSlot = 0
+    END IF
+    IF fkgHit THEN fkOpenPopup 4, "", fkgX, fy + fh + fkU&(3), fkU&(16) + 12 * fkU&(22), 0: fkgPopAt = fy: fkgPickInk = now
+    fkFieldLabel text
+    fkBox fkgX, fy, fkgWw, fh, fkgRound, fkgcFace, fkEdge~&
+    fkRing fkgX, fy, fkgWw, fh, fkgRound
+    b = fh - 2 * fkU&(7)
+    fkBox fkgX + fkU&(8), fy + fkU&(7), b + fkU&(14), b, fkU&(3), now, fkgcLine
+    fkText fkgX + b + fkU&(32), fy + fh \ 2, fkFit$("#" + RIGHT$(HEX$(now), 6), fkgBody, fkgWw - b - fkU&(38)), fkgBody, fkInk~&
+    ColorBox~& = now
+END FUNCTION
+
+' Words to choose from while typing in the next text box; others may be typed too.
+SUB NextList (words AS STRING)
+    fkgNextList = words
+END SUB
+
+' The form of the next text box: # is a digit, A a letter, anything else is put in by
+' itself. NextMask "(###) ###-####"
+SUB NextMask (mask AS STRING)
+    fkgNextMask = mask
+END SUB
+
+'-------------------------------------------------------------------------------
+' Animation
+'-------------------------------------------------------------------------------
+
+' How fast things move: 1 is normal, 2 twice as fast, 0 is no animation at all.
+' Buttons, switches, tabs, lists that open, dialogs and charts move by themselves.
+SUB FormAnimate (speed AS DOUBLE)
+    fkgMotion = speed
+    IF fkgMotion < 0 THEN fkgMotion = 0
+END SUB
+
+' A value that glides to another one, for anything you draw or place yourself:
+'   NextAt GlideTo("box", boxX), 40, 100
+' moves the next widget to boxX whenever that changes. Every moving thing needs an id
+' of its own. seconds is how long it takes.
+FUNCTION GlideTo# (id AS STRING, target AS DOUBLE, OPTIONAL seconds AS DOUBLE = .3)
+    DIM s AS LONG, t AS DOUBLE
+    s = fkSlot&("glideto:" + id)
+    IF fkgFresh OR fkgMotion = 0 THEN
+        fkgsFrom(s) = target: fkgsTo(s) = target: fkgsTime(s) = 0
+    ELSEIF target <> fkgsTo(s) THEN
+        ' from where it is now, even when it has not arrived yet
+        fkgsFrom(s) = fkGlide#(s): fkgsTo(s) = target
+        fkgsTime(s) = fkgNow: fkgsLong(s) = seconds / fkgMotion
+    END IF
+    GlideTo# = fkGlide#(s)
+END FUNCTION
+
+' Goes from 0 to 1 and back all the time, once in so many seconds, for things that
+' blink or breathe.
+FUNCTION PulseOf# (OPTIONAL seconds AS DOUBLE = 1)
+    fkgBusyAt = fkgNow
+    PulseOf# = .5 - .5 * COS(fkgNow / seconds * 6.2831853)
+END FUNCTION
+
+' The next frame comes in softly over the one that is on the screen now. A new page
+' of a TabBar or a SideBar and the dialogs do this by themselves.
+SUB FormFade (OPTIONAL seconds AS DOUBLE = .16)
+    IF fkgMotion = 0 OR fkgStarted = 0 THEN EXIT SUB
+    IF fkgFadeImg < -1 THEN _FREEIMAGE fkgFadeImg
+    fkgFadeImg = _COPYIMAGE(0, 32)
+    fkgFadeAt = 0: fkgFadeLong = seconds / fkgMotion
+END SUB
+
+' The next widget, or PanelBox, comes in from a side when it appears: "left", "right",
+' "up" or "down". after is how many seconds it waits, to let several follow each other.
+SUB NextEnter (side AS STRING, OPTIONAL after AS DOUBLE = 0)
+    fkgNextEnter = LCASE$(side): fkgNextAfter = after
+END SUB
+
+' A ring that turns while the program is at work, with a text beside it.
+SUB SpinBox (OPTIONAL text AS STRING = "")
+    DIM i AS LONG, r AS SINGLE, x AS SINGLE, y AS SINGLE, a AS SINGLE, b AS SINGLE
+    fkPlain "spinbox", 0, fkU&(34)
+    fkgBusyAt = fkgNow
+    r = fkU&(9): x = fkgX + fkU&(13): y = fkgY + fkgHh / 2
+    FOR i = 0 TO 11
+        a = fkgNow * 7 + i * .4: b = a + .4
+        fkStroke x + r * COS(a), y + r * SIN(a), x + r * COS(b), y + r * SIN(b), fkgPx / 12, fkMix~&(fkgcFace, fkgcAccent, i / 11)
+    NEXT
+    fkText fkgX + fkU&(34), CLNG(y), fkFit$(text, fkgBody, fkgWw - fkU&(34)), fkgBody, fkgcInk
+END SUB
+
+' An animated picture: image holds count pictures of the same size side by side, and
+' seconds is the time for all of them. NextWidth makes it larger or smaller.
+SUB SpriteBox (image AS LONG, count AS LONG, OPTIONAL seconds AS DOUBLE = 1)
+    DIM w AS LONG, h AS LONG, show AS LONG, i AS LONG
+    IF image >= -1 OR count < 1 OR seconds <= 0 THEN EXIT SUB
+    w = _WIDTH(image) \ count: h = _HEIGHT(image)
+    show = fkgNext.w
+    IF show = 0 THEN show = w
+    fkgNext.w = show: fkgNext.h = CLNG(h * (show / w))
+    fkPlain "spritebox", show, fkgNext.h
+    fkgBusyAt = fkgNow
+    i = INT(fkgNow / seconds * count) MOD count
+    _PUTIMAGE (fkgX, fkgY)-(fkgX + fkgWw - 1, fkgY + fkgHh - 1), image, fkgCanvas, (i * w, 0)-(i * w + w - 1, h - 1)
+END SUB
+
+' Where a value of GlideTo is now: quick at first, slow at the end.
+FUNCTION fkGlide# (s AS LONG)
+    DIM p AS DOUBLE
+    p = 1
+    IF fkgsLong(s) > 0 THEN p = (fkgNow - fkgsTime(s)) / fkgsLong(s)
+    IF p >= 1 THEN fkGlide# = fkgsTo(s): EXIT FUNCTION
+    fkgBusyAt = fkgNow
+    fkGlide# = fkgsFrom(s) + (fkgsTo(s) - fkgsFrom(s)) * (1 - (1 - p) ^ 3)
+END FUNCTION
+
+' A value of the widget itself that follows target; which is 1 to 3. A widget that has
+' just appeared starts at the target.
+FUNCTION fkEase! (which AS LONG, target AS SINGLE, seconds AS SINGLE)
+    DIM v AS SINGLE, near AS SINGLE
+    v = fkgsEase(which, fkgS)
+    near = .01
+    IF ABS(target) > 2 THEN near = .5
+    IF fkgIsNew OR fkgMotion = 0 OR ABS(target - v) < near THEN
+        v = target
+    ELSE
+        v = v + (target - v) * (1 - EXP(-fkgTick * 4 * fkgMotion / seconds))
+        fkgBusyAt = fkgNow
+    END IF
+    fkgsEase(which, fkgS) = v
+    fkEase! = v
+END FUNCTION
+
+' The part of an animation that started at a time: 0 to 1, quick at first.
+FUNCTION fkPart! (began AS DOUBLE, seconds AS SINGLE)
+    DIM p AS SINGLE
+    p = 1
+    IF fkgMotion > 0 THEN p = (fkgNow - began) * fkgMotion / seconds
+    IF p >= 1 THEN fkPart! = 1: EXIT FUNCTION
+    IF p < 0 THEN p = 0
+    fkgBusyAt = fkgNow
+    fkPart! = 1 - (1 - p) ^ 3
+END FUNCTION
+
+' Moves a widget of NextEnter that is still coming in.
+SUB fkEnter (key AS STRING)
+    DIM s AS LONG, far AS LONG
+    s = fkSlot&(fkgScope + "enter:" + key)
+    IF fkgFresh THEN fkgsTime(s) = fkgNow + fkgNextAfter
+    far = CLNG(fkU&(46) * (1 - fkPart!(fkgsTime(s), .45)))
+    SELECT CASE fkgNextEnter
+        CASE "left": fkgX = fkgX - far
+        CASE "right": fkgX = fkgX + far
+        CASE "up": fkgY = fkgY + far
+        CASE "down": fkgY = fkgY - far
+    END SELECT
+    fkgLay.lastX = fkgX: fkgLay.lastY = fkgY
+    fkgNextEnter = "": fkgNextAfter = 0
+END SUB
+
+' Lays the old picture over the new one, less and less of it.
+SUB fkDrawFade
+    DIM p AS SINGLE
+    IF fkgFadeImg >= -1 THEN EXIT SUB
+    IF fkgFadeAt = 0 THEN fkgFadeAt = fkgNow
+    p = fkPart!(fkgFadeAt, fkgFadeLong * fkgMotion)
+    IF p >= 1 OR _WIDTH(fkgFadeImg) <> fkgW OR _HEIGHT(fkgFadeImg) <> fkgH THEN
+        _FREEIMAGE fkgFadeImg
+        fkgFadeImg = 0
+        EXIT SUB
+    END IF
+    _SETALPHA CLNG(255 * (1 - p)), , fkgFadeImg
+    _PUTIMAGE (0, 0), fkgFadeImg, 0
+    fkgBusyAt = fkgNow
+END SUB
+
+' A list that opens comes down from its top.
+SUB fkUnroll (y AS LONG, h AS LONG)
+    DIM p AS SINGLE
+    p = fkPart!(fkgPopSince, .14)
+    IF p < 1 THEN fkClip 0, y - fkU&(6), fkgW, CLNG((h + fkU&(12)) * p)
+END SUB
+
 '-------------------------------------------------------------------------------
 ' Widgets of your own
 '-------------------------------------------------------------------------------
@@ -809,6 +1218,35 @@ SUB FormBox (x AS LONG, y AS LONG, w AS LONG, h AS LONG, fill AS _UNSIGNED LONG,
     fkBox x, y, w, h, corner, fill, border
 END SUB
 
+' The Form drawing statements go to an image of yours instead of the window, until
+' FormDrawOff. Draw on it once and show it with PictureBox or SpriteBox.
+SUB FormDrawOn (image AS LONG)
+    fkOnImage image
+END SUB
+
+SUB FormDrawOff
+    fkOffImage
+END SUB
+
+' Draws a filled circle, or with ring <> 0 only a line of that many pixels.
+SUB FormCircle (x AS LONG, y AS LONG, radius AS LONG, ink AS _UNSIGNED LONG, OPTIONAL ring AS LONG = 0)
+    DIM i AS LONG, a AS SINGLE, r AS SINGLE, thick AS SINGLE
+    thick = ring
+    IF ring = 0 AND radius <= 24 THEN fkRound x - radius, y - radius, 2 * radius, 2 * radius, radius, ink: EXIT SUB
+    IF ring = 0 THEN
+        FOR i = -radius TO radius
+            a = SQR(radius * radius - i * i)
+            fkFill x - CLNG(a), y + i, 2 * CLNG(a) + 1, 1, ink
+        NEXT
+        thick = 1
+    END IF
+    r = radius - thick / 2
+    FOR i = 0 TO 71
+        a = i * .0872665
+        fkStroke x + r * COS(a), y + r * SIN(a), x + r * COS(a + .0872665), y + r * SIN(a + .0872665), thick / 2, ink
+    NEXT
+END SUB
+
 ' Draws a smooth line, thick pixels wide.
 SUB FormLine (x1 AS SINGLE, y1 AS SINGLE, x2 AS SINGLE, y2 AS SINGLE, ink AS _UNSIGNED LONG, OPTIONAL thick AS SINGLE = 1.5)
     fkStroke x1, y1, x2, y2, thick / 2, ink
@@ -821,12 +1259,43 @@ END SUB
 ' One line of text to edit: who$ = TextBox("Name", who$). text is the label
 ' above it and may be "".
 FUNCTION TextBox$ (text AS STRING, value AS STRING)
-    DIM now AS STRING, lab AS LONG
+    DIM now AS STRING, lab AS LONG, i AS LONG, show AS STRING, picked AS LONG, opens AS LONG
     IF text <> "" THEN lab = fkU&(20)
     fkWidget "textbox", text, 0, lab + fkU&(34), -1
     fkFieldLabel text
     now = value
+    IF fkgCurList <> "" THEN
+        ' Enter takes the word that is marked in the open list; Tab closes it
+        IF fkgPopup = fkgS AND fkgPopHot > 0 THEN IF fkTakeKey%(13, 0) THEN fkgPickSlot = fkgS: fkgPick = fkgPopHot: fkgPopup = 0
+        IF fkgPickSlot = fkgS THEN
+            now = fkItem$(fkgPopItems, fkgPick)
+            fkgsCaret(fkgS) = LEN(now): fkgsAnchor(fkgS) = LEN(now)
+            fkgPickSlot = 0: picked = -1
+        END IF
+        FOR i = 1 TO fkgKeyN
+            IF fkgPopup = fkgS AND (fkgKey(i) = 9 OR fkgKey(i) = 13) THEN fkgPopup = 0
+        NEXT
+        IF fkgFocused AND fkgPopup = 0 THEN IF fkTakeKey%(20480, 0) THEN opens = -1
+    END IF
     fkField now, fkgX, fkgY + lab, fkgWw, fkgHh - lab, 0
+    IF fkgCurMask <> "" AND fkgChanged <> 0 THEN fkLayMask now, fkgCurMask: fkgChanged = (now <> value)
+    IF fkgCurList <> "" THEN
+        IF picked THEN
+            fkgChanged = -1
+        ELSEIF (fkgChanged <> 0 AND fkgFocused <> 0) OR opens <> 0 THEN
+            i = 0
+            show = now
+            IF opens THEN show = ""
+            show = fkMatches$(fkgCurList, show)
+            IF show = "" OR show = now THEN
+                IF fkgPopup = fkgS THEN fkgPopup = 0
+            ELSE
+                fkOpenPopup 1, show, fkgX, fkgY + fkgHh + fkU&(3), fkgWw, 0
+                fkgPopAt = fkgY + lab
+            END IF
+        END IF
+        IF fkgPopup = fkgS AND fkgFocused = 0 THEN fkgPopup = 0
+    END IF
     TextBox$ = now
 END FUNCTION
 
@@ -967,7 +1436,7 @@ END FUNCTION
 ' A list to choose a row from: the first count elements of items(). The value is
 ' the index of the chosen element, or less than LBOUND(items) for none.
 FUNCTION ListBox& (items() AS STRING, count AS LONG, value AS LONG)
-    DIM now AS LONG, first AS LONG, i AS LONG, rh AS LONG, y AS LONG, top AS LONG
+    DIM now AS LONG, first AS LONG, i AS LONG, rh AS LONG, y AS LONG, top AS LONG, x AS LONG, one AS STRING
     DIM c1 AS LONG, c2 AS LONG, c3 AS LONG, c4 AS LONG
     first = LBOUND(items)
     fkWidget "listbox", "", 0, fkU&(170), -1
@@ -981,7 +1450,15 @@ FUNCTION ListBox& (items() AS STRING, count AS LONG, value AS LONG)
         y = fkgY + fkU&(4) + i * rh - top
         IF y > fkgY + fkgHh THEN EXIT FOR
         fkRowBack y, rh, first + i = now
-        fkText fkgX + fkU&(12), y + rh \ 2, fkFit$(items(first + i), fkgBody, fkgWw - fkU&(32)), fkgBody, fkRowInk~&(first + i = now)
+        one = items(first + i): x = fkgX + fkU&(12)
+        ' the files and folders of OpenBox have an icon
+        IF one <> "" THEN
+            IF ASC(one) < 3 THEN
+                IF ASC(one) = 1 THEN fkIcon "folder", x, y + rh \ 2, 0, fkgcAccent ELSE fkIcon "file", x, y + rh \ 2, 0, fkgcMuted
+                one = MID$(one, 2): x = x + fkU&(24)
+            END IF
+        END IF
+        fkText x, y + rh \ 2, fkFit$(one, fkgBody, fkgX + fkgWw - x - fkU&(20)), fkgBody, fkInk~&
     NEXT
     fkgClipX1 = c1: fkgClipY1 = c2: fkgClipX2 = c3: fkgClipY2 = c4
     fkRing fkgX, fkgY, fkgWw, fkgHh, fkgRound
@@ -994,67 +1471,189 @@ END FUNCTION
 ' rest. The value is the index of the chosen row, or less than LBOUND(cells) for
 ' none.
 FUNCTION TableBox& (heads AS STRING, cells() AS STRING, count AS LONG, value AS LONG)
-    DIM now AS LONG, first AS LONG, col AS LONG, cols AS LONG, i AS LONG, j AS LONG, rh AS LONG, hh AS LONG
-    DIM x AS LONG, y AS LONG, top AS LONG, p AS LONG, one AS STRING, used AS LONG, free AS LONG, room AS LONG, cellText AS STRING
-    DIM cw(1 TO 64) AS LONG, cr(1 TO 64) AS LONG, cn(1 TO 64) AS STRING
+    TableBox& = fkTable&("tablebox", heads, cells(), count, value)
+END FUNCTION
+
+' A table whose cells can be changed: double-click one, press Enter or F2, or just
+' type. Enter, Tab and Esc end it. What is typed is put in cells(), and IsChanged is
+' -1 then. A heading with ! at its end is a column that stays as it is.
+FUNCTION GridBox& (heads AS STRING, cells() AS STRING, count AS LONG, value AS LONG)
+    GridBox& = fkTable&("gridbox", heads, cells(), count, value)
+END FUNCTION
+
+' The column of the chosen cell of the last GridBox, from 1.
+FUNCTION GridColumn&
+    GridColumn& = fkgGridCol
+END FUNCTION
+
+' A list with a box to tick in every row: ticks$ = CheckListBox(items$(), count, ticks$).
+' The value has a character for every row, "1" when it is ticked and "0" when not:
+' IF MID$(ticks$, 3, 1) = "1" THEN the third one is.
+FUNCTION CheckListBox$ (items() AS STRING, count AS LONG, value AS STRING)
+    DIM now AS STRING, first AS LONG, i AS LONG, rh AS LONG, y AS LONG, top AS LONG, row AS LONG, b AS LONG, by AS LONG, r AS LONG
     DIM c1 AS LONG, c2 AS LONG, c3 AS LONG, c4 AS LONG
-    first = LBOUND(cells, 1): col = LBOUND(cells, 2)
-    fkWidget "tablebox", heads, 0, fkU&(220), -1
-    cols = fkCount&(heads)
-    IF cols > 64 THEN cols = 64
-    IF cols > UBOUND(cells, 2) - col + 1 THEN cols = UBOUND(cells, 2) - col + 1
-    FOR j = 1 TO cols
-        one = fkItem$(heads, j)
-        IF RIGHT$(one, 1) = ">" THEN cr(j) = -1: one = LEFT$(one, LEN(one) - 1)
-        p = INSTR(one, ":")
-        IF p THEN cw(j) = VAL(MID$(one, p + 1)): one = LEFT$(one, p - 1)
-        IF cw(j) > 0 THEN used = used + cw(j) ELSE free = free + 1
-        cn(j) = one
-    NEXT
-    room = fkgWw - fkU&(12) - used
-    IF room < free * fkU&(40) THEN room = free * fkU&(40)
-    p = 0
-    FOR j = 1 TO cols
-        IF cw(j) <= 0 THEN p = p + 1: cw(j) = (room * p) \ free - (room * (p - 1)) \ free
-    NEXT
-    rh = fkU&(28): hh = fkU&(30)
+    first = LBOUND(items)
+    fkWidget "checklistbox", "", 0, fkU&(170), -1
+    rh = fkU&(30)
+    now = LEFT$(value + STRING$(count, "0"), count)
     fkBox fkgX, fkgY, fkgWw, fkgHh, fkgRound, fkgcFace, fkEdge~&
-    now = fkRows&(value, first, count, rh, fkgY + hh, fkgHh - hh - fkU&(4))
+    row = fkgsCaret(fkgS)
+    i = fkRows&(row, 1, count, rh, fkgY + fkU&(4), fkgHh - 2 * fkU&(4))
+    fkgChanged = 0
+    IF fkgPress AND fkgHover AND fkgPart = 0 AND i > 0 THEN row = i: fkgHit = -1
+    row = i: fkgsCaret(fkgS) = row
+    IF fkgFocused AND row > 0 THEN IF fkTakeKey%(32, 0) THEN fkgHit = -1
+    IF fkgHit AND row > 0 THEN
+        IF MID$(now, row, 1) = "1" THEN MID$(now, row, 1) = "0" ELSE MID$(now, row, 1) = "1"
+        fkgChanged = -1
+    END IF
     top = fkgsScroll(fkgS)
     c1 = fkgClipX1: c2 = fkgClipY1: c3 = fkgClipX2: c4 = fkgClipY2
-    fkClip fkgX + 1, fkgY + 1, fkgWw - 2, hh
-    x = fkgX + fkU&(2)
-    FOR j = 1 TO cols
-        IF fkgHover AND fkgMy < fkgY + hh AND fkgMx >= x AND fkgMx < x + cw(j) THEN
-            fkFill x, fkgY + fkU&(3), cw(j), hh - fkU&(5), fkMix~&(fkgcFace, fkgcInk, .06)
-            IF fkgPress THEN fkgHeader = j
-        END IF
-        one = fkFit$(cn(j), fkgSmall, cw(j) - fkU&(18))
-        p = x + fkU&(10)
-        IF cr(j) THEN p = x + cw(j) - fkU&(10) - fkSpan&(one, fkgSmall, LEN(one))
-        fkText p, fkgY + hh \ 2, one, fkgSmall, fkgcMuted
-        x = x + cw(j)
-    NEXT
-    fkFill fkgX + 1, fkgY + hh - 1, fkgWw - 2, 1, fkgcLine
-    fkgClipX1 = c1: fkgClipY1 = c2: fkgClipX2 = c3: fkgClipY2 = c4
-    fkClip fkgX + 1, fkgY + hh, fkgWw - 2, fkgHh - hh - fkU&(4)
+    fkClip fkgX + 1, fkgY + fkU&(4), fkgWw - 2, fkgHh - 2 * fkU&(4)
+    b = fkU&(18): r = fkU&(4)
+    IF fkgRound < r THEN r = fkgRound
     FOR i = top \ rh TO count - 1
-        y = fkgY + hh + i * rh - top
+        y = fkgY + fkU&(4) + i * rh - top
         IF y > fkgY + fkgHh THEN EXIT FOR
-        fkRowBack y, rh, first + i = now
-        x = fkgX + fkU&(2)
-        FOR j = 1 TO cols
-            cellText = fkFit$(cells(first + i, col + j - 1), fkgBody, cw(j) - fkU&(18))
-            p = x + fkU&(10)
-            IF cr(j) THEN p = x + cw(j) - fkU&(10) - fkSpan&(cellText, fkgBody, LEN(cellText))
-            fkText p, y + rh \ 2, cellText, fkgBody, fkRowInk~&(first + i = now)
-            x = x + cw(j)
-        NEXT
+        fkRowBack y, rh, (i + 1 = row AND fkgFocused <> 0)
+        by = y + (rh - b) \ 2
+        fkTick fkgX + fkU&(11), by, b, r, ABS(MID$(now, i + 1, 1) = "1")
+        fkText fkgX + fkU&(38), y + rh \ 2, fkFit$(items(first + i), fkgBody, fkgWw - fkU&(56)), fkgBody, fkInk~&
     NEXT
     fkgClipX1 = c1: fkgClipY1 = c2: fkgClipX2 = c3: fkgClipY2 = c4
     fkRing fkgX, fkgY, fkgWw, fkgHh, fkgRound
-    TableBox& = now
+    fkgHit = 0
+    CheckListBox$ = now
 END FUNCTION
+
+' A tree: node = TreeBox(items$(), count, node). Each space at the start of an item
+' puts it one level deeper, inside the one above it:
+'   items$(1) = "Animals": items$(2) = " Cats": items$(3) = "  Lion": items$(4) = " Dogs"
+' The value is the index of the chosen item. A click on the arrow, or the left and
+' right keys, close and open a part.
+FUNCTION TreeBox& (items() AS STRING, count AS LONG, value AS LONG)
+    DIM first AS LONG, i AS LONG, n AS LONG, rh AS LONG, y AS LONG, top AS LONG, row AS LONG, now AS LONG, level AS LONG, hidden AS LONG
+    DIM c1 AS LONG, c2 AS LONG, c3 AS LONG, c4 AS LONG, shut AS STRING, x AS LONG, p AS LONG, mark AS STRING, flip AS LONG, pad AS LONG
+    DIM oldShut AS LONG
+    first = LBOUND(items)
+    fkWidget "treebox", "", 0, fkU&(200), -1
+    rh = fkU&(28): pad = fkU&(4)
+    REDIM seen(1 TO count + 1) AS LONG, depth(1 TO count + 1) AS LONG
+    shut = LEFT$(fkgsMemo(fkgS) + STRING$(count, "0"), count)
+    FOR i = 1 TO count
+        depth(i) = LEN(items(first + i - 1)) - LEN(LTRIM$(items(first + i - 1)))
+    NEXT
+    ' the rows that can be seen: not inside one that is closed
+    hidden = -1
+    FOR i = 1 TO count
+        IF hidden >= 0 AND depth(i) <= hidden THEN hidden = -1
+        IF hidden < 0 THEN
+            n = n + 1: seen(n) = i
+            IF i = value - first + 1 THEN row = n
+            IF MID$(shut, i, 1) = "1" THEN hidden = depth(i)
+        END IF
+    NEXT
+    fkBox fkgX, fkgY, fkgWw, fkgHh, fkgRound, fkgcFace, fkEdge~&
+    IF fkgFocused AND row > 0 THEN
+        i = seen(row)
+        IF fkTakeKey%(19712, 0) AND depth(i + 1) > depth(i) AND i < count THEN
+            IF MID$(shut, i, 1) = "1" THEN flip = i ELSE row = row + 1
+        ELSEIF fkTakeKey%(19200, 0) THEN
+            IF i < count AND depth(i + 1) > depth(i) AND MID$(shut, i, 1) = "0" THEN
+                flip = i
+            ELSE
+                DO WHILE row > 1
+                    row = row - 1
+                    IF depth(seen(row)) < depth(i) THEN EXIT DO
+                LOOP
+            END IF
+        END IF
+    END IF
+    row = fkRows&(row, 1, n, rh, fkgY + pad, fkgHh - 2 * pad)
+    fkgChanged = 0
+    now = value
+    IF row > 0 THEN now = seen(row) + first - 1
+    top = fkgsScroll(fkgS)
+    IF row > 0 THEN
+        i = seen(row)
+        IF fkgPress AND fkgHover AND fkgPart = 0 AND fkgMx < fkgX + fkU&(30) + depth(i) * fkU&(18) THEN
+            IF fkgMy - fkgY - pad + top >= (row - 1) * rh AND fkgMy - fkgY - pad + top < row * rh THEN flip = i
+        END IF
+        IF fkgSubmitted AND fkgPress <> 0 AND flip = 0 AND i < count THEN IF depth(i + 1) > depth(i) THEN flip = i
+    END IF
+    IF flip THEN
+        IF MID$(shut, flip, 1) = "1" THEN MID$(shut, flip, 1) = "0" ELSE MID$(shut, flip, 1) = "1"
+        fkgsMemo(fkgS) = shut
+    END IF
+    c1 = fkgClipX1: c2 = fkgClipY1: c3 = fkgClipX2: c4 = fkgClipY2
+    fkClip fkgX + 1, fkgY + pad, fkgWw - 2, fkgHh - 2 * pad
+    FOR p = top \ rh + 1 TO n
+        y = fkgY + pad + (p - 1) * rh - top
+        IF y > fkgY + fkgHh THEN EXIT FOR
+        i = seen(p)
+        fkRowBack y, rh, p = row
+        x = fkgX + fkU&(9) + depth(i) * fkU&(18)
+        IF i < count THEN
+            IF depth(i + 1) > depth(i) THEN
+                mark = "down"
+                IF MID$(shut, i, 1) = "1" THEN mark = "right"
+                fkIcon mark, x, y + rh \ 2, 0, fkgcMuted
+            END IF
+        END IF
+        x = x + fkU&(21)
+        fkText x, y + rh \ 2, fkFit$(LTRIM$(items(first + i - 1)), fkgBody, fkgX + fkgWw - x - fkU&(16)), fkgBody, fkInk~&
+    NEXT
+    fkgClipX1 = c1: fkgClipY1 = c2: fkgClipX2 = c3: fkgClipY2 = c4
+    fkRing fkgX, fkgY, fkgWw, fkgHh, fkgRound
+    fkgChanged = (now <> value)
+    TreeBox& = now
+END FUNCTION
+
+'-------------------------------------------------------------------------------
+' Charts
+'-------------------------------------------------------------------------------
+
+' A chart: kind is "bar", "line", "area", "pie" or "ring". labels and values are lists
+' with "|". Several series are separated by ";" and may have a name before ":":
+'   ChartBox "bar", "Jan|Feb|Mar", "Sales:12|18|9;Costs:8|9|7"
+' NextHeight sets how tall it is.
+SUB ChartBox (kind AS STRING, labels AS STRING, values AS STRING)
+    DIM key AS STRING, i AS LONG, n AS LONG, best AS LONG, w AS LONG
+    fkPlain "chartbox", 0, fkU&(220)
+    IF fkgWw < 40 OR fkgHh < 40 THEN EXIT SUB
+    key = LCASE$(kind) + CHR$(0) + labels + CHR$(0) + values + STR$(fkgWw) + STR$(fkgHh) + STR$(fkgPx) + STR$(fkgFontAge)
+    key = key + HEX$(fkgcFace) + HEX$(fkgcInk) + HEX$(fkgcAccent) + HEX$(fkgcGood) + HEX$(fkgcLine) + HEX$(fkgcMuted)
+    ' a chart is drawn once and kept until something in it changes
+    FOR i = 1 TO 12
+        IF fkgChartKey(i) = key THEN n = i: EXIT FOR
+    NEXT
+    IF n = 0 THEN
+        best = 1
+        FOR i = 2 TO 12
+            IF fkgChartUsed(i) < fkgChartUsed(best) THEN best = i
+        NEXT
+        n = best
+        IF fkgChartImg(n) < -1 THEN _FREEIMAGE fkgChartImg(n)
+        fkgChartImg(n) = _NEWIMAGE(fkgWw, fkgHh, 32)
+        fkgChartKey(n) = key
+        ' it is drawn from left to right, but not again for every new size
+        fkgChartAt(n) = fkgNow
+        IF fkgNow - fkgSizedAt < .5 THEN fkgChartAt(n) = 0
+        fkOnImage fkgChartImg(n)
+        CLS , fkgcFace
+        fkDrawChart LCASE$(kind), labels, values, fkgWw, fkgHh
+        fkOffImage
+    END IF
+    fkgChartUsed(n) = fkgFrame
+    IF fkgY > fkgClipY2 OR fkgY + fkgHh < fkgClipY1 THEN EXIT SUB
+    i = fkgClipY1 - fkgY
+    IF i < 0 THEN i = 0
+    best = fkgHh - 1
+    IF fkgY + best > fkgClipY2 THEN best = fkgClipY2 - fkgY
+    w = CLNG(fkgWw * fkPart!(fkgChartAt(n), .7)) - 1
+    IF w < 1 OR best <= i THEN EXIT SUB
+    _PUTIMAGE (fkgX, fkgY + i)-(fkgX + w, fkgY + best), fkgChartImg(n), _DEST, (0, i)-(w, best)
+END SUB
 
 '-------------------------------------------------------------------------------
 ' Menus, dialogs, messages
@@ -1116,28 +1715,298 @@ FUNCTION MenuBar$ (menus AS STRING)
         x = x + w
     NEXT
     fkgHover = 0: fkgHit = 0
-    ColumnAt fkU&(16), h + fkU&(16), fkgW - 2 * fkU&(16)
+    fkgDock = h
+    fkDockColumn
     MenuBar$ = result
 END FUNCTION
 
+'-------------------------------------------------------------------------------
+' Bars along the edges of the window
+'-------------------------------------------------------------------------------
+
+' A row of small buttons below the menu bar. It gives the text of the button that
+' was clicked, or "". An item is "Text", "icon:Text", "icon:" (only the icon, its
+' name is given) or "-" for a line. See FormIcon for the icons.
+'   SELECT CASE ToolBar("new:New|open:Open|save:Save|-|cut:|copy:|paste:")
+FUNCTION ToolBar$ (items AS STRING)
+    DIM i AS LONG, x AS LONG, y AS LONG, w AS LONG, h AS LONG, b AS LONG, p AS LONG, one AS STRING, mark AS STRING, text AS STRING
+    DIM hot AS LONG, result AS STRING
+    h = fkU&(42): b = fkU&(32): y = fkgDock
+    NextAt 0, y, fkgW, h
+    fkWidget "toolbar", items, fkgW, h, 0
+    fkFill 0, y, fkgW, h, fkgcFace
+    fkFill 0, y + h - 1, fkgW, 1, fkgcLine
+    x = fkU&(8)
+    FOR i = 1 TO fkCount&(items)
+        one = fkItem$(items, i)
+        IF one = "-" THEN
+            fkFill x + fkU&(4), y + fkU&(10), 1, h - 2 * fkU&(10), fkgcLine
+            x = x + fkU&(9)
+        ELSE
+            p = INSTR(one, ":")
+            mark = "": text = one
+            IF p THEN mark = LEFT$(one, p - 1): text = MID$(one, p + 1)
+            w = b
+            IF text <> "" THEN w = fkSpan&(text, fkgBody, LEN(text)) + 2 * fkU&(10)
+            IF text <> "" AND mark <> "" THEN w = w + fkU&(23)
+            hot = fkgHover AND fkgMx >= x AND fkgMx < x + w AND fkgMy >= y + fkU&(5) AND fkgMy < y + h - fkU&(5)
+            IF fkgPress AND hot THEN fkgGrab = i
+            IF hot THEN
+                fkRound x, y + fkU&(5), w, b, fkgRound, fkMix~&(fkgcFace, fkgcInk, .07 - .07 * (fkgDown <> 0))
+                IF text = "" THEN fkgTip = fkSay$(UCASE$(LEFT$(mark, 1)) + MID$(mark, 2)): fkgTipSeen = -1
+                IF fkgRelease AND fkgActive = fkgS AND fkgGrab = i THEN
+                    result = text
+                    IF text = "" THEN result = mark
+                END IF
+            END IF
+            p = x + fkU&(10)
+            IF text = "" THEN p = x + (w - fkU&(16)) \ 2
+            IF mark <> "" THEN fkIcon mark, p, y + h \ 2, 0, fkgcInk: p = p + fkU&(23)
+            fkText p, y + h \ 2, text, fkgBody, fkgcInk
+            x = x + w + fkU&(2)
+        END IF
+    NEXT
+    fkgDock = y + h
+    fkDockColumn
+    ToolBar$ = result
+END FUNCTION
+
+' A line of text along the foot of the window. "Ready|Line 3|UTF-8" is three
+' parts; all but the first are on the right.
+SUB StatusBar (parts AS STRING)
+    DIM h AS LONG, y AS LONG, x AS LONG, i AS LONG, one AS STRING, lay AS fkLayoutType
+    h = fkU&(28): y = fkgH - h
+    lay = fkgLay
+    NextAt 0, y, fkgW, h
+    fkPlain "statusbar", fkgW, h
+    fkgLay = lay
+    fkFill 0, y, fkgW, h, fkgcFace
+    fkFill 0, y, fkgW, 1, fkgcLine
+    x = fkgW - fkU&(12)
+    FOR i = fkCount&(parts) TO 2 STEP -1
+        one = fkItem$(parts, i)
+        x = x - fkSpan&(one, fkgSmall, LEN(one))
+        fkText x, y + h \ 2, one, fkgSmall, fkgcMuted
+        x = x - fkU&(11)
+        fkFill x, y + fkU&(7), 1, h - 2 * fkU&(7), fkgcLine
+        x = x - fkU&(12)
+    NEXT
+    fkText fkU&(12), y + h \ 2, fkFit$(fkItem$(parts, 1), fkgSmall, x - fkU&(12)), fkgSmall, fkgcMuted
+    fkgFootNew = h
+END SUB
+
+' Pages down the left side of the window: page = SideBar("home:Home|chart:Sales", page).
+' The value is the number of the chosen one, from 1. The column starts beside it.
+FUNCTION SideBar& (items AS STRING, value AS LONG, OPTIONAL w AS LONG = 0)
+    DIM now AS LONG, n AS LONG, i AS LONG, y AS LONG, wide AS LONG, rh AS LONG, p AS LONG, x AS LONG, one AS STRING, mark AS STRING
+    DIM ink AS _UNSIGNED LONG, hot AS LONG, r AS LONG
+    wide = w
+    IF wide <= 0 THEN wide = fkU&(180)
+    n = fkCount&(items)
+    NextAt 0, fkgDock, wide, fkgH - fkgDock - fkgFoot
+    fkWidget "sidebar", items, wide, 0, -1
+    now = value
+    IF now < 1 THEN now = 1
+    IF fkgFocused THEN
+        IF fkTakeKey%(18432, 0) AND now > 1 THEN now = now - 1: fkgChanged = -1
+        IF fkTakeKey%(20480, 0) AND now < n THEN now = now + 1: fkgChanged = -1
+    END IF
+    fkFill fkgX, fkgY, fkgWw, fkgHh, fkgcFace
+    fkFill fkgX + fkgWw - 1, fkgY, 1, fkgHh, fkgcLine
+    rh = fkU&(38): y = fkgY + fkU&(12): r = fkgRound + fkU&(2)
+    FOR i = 1 TO n
+        hot = fkgHover AND fkgMy >= y AND fkgMy < y + rh
+        IF hot AND fkgPress AND now <> i THEN now = i: fkgChanged = -1
+        y = y + rh + fkU&(2)
+    NEXT
+    ' the mark of the chosen page slides to it
+    y = fkgY + CLNG(fkEase!(2, fkU&(12) + (now - 1) * (rh + fkU&(2)), .24))
+    IF n > 0 THEN fkRound fkgX + fkU&(10), y, fkgWw - fkU&(20), rh, r, fkgcSoft
+    y = fkgY + fkU&(12)
+    FOR i = 1 TO n
+        one = fkItem$(items, i): mark = ""
+        p = INSTR(one, ":")
+        IF p THEN mark = LEFT$(one, p - 1): one = MID$(one, p + 1)
+        hot = fkgHover AND fkgMy >= y AND fkgMy < y + rh
+        ink = fkgcInk
+        IF i = now THEN
+            fkRing fkgX + fkU&(10), y, fkgWw - fkU&(20), rh, r
+            ink = fkMix~&(fkgcAccent, fkgcInk, .25)
+        ELSEIF hot THEN
+            fkRound fkgX + fkU&(10), y, fkgWw - fkU&(20), rh, r, fkMix~&(fkgcFace, fkgcInk, .06)
+        END IF
+        x = fkgX + fkU&(22)
+        IF mark <> "" THEN fkIcon mark, x, y + rh \ 2, 0, ink: x = x + fkU&(27)
+        fkText x, y + rh \ 2, fkFit$(one, fkgBody, fkgX + fkgWw - x - fkU&(16)), fkgBody, ink
+        y = y + rh + fkU&(2)
+    NEXT
+    fkgDockX = fkgWw
+    fkDockColumn
+    IF fkgChanged THEN FormFade
+    SideBar& = now
+END FUNCTION
+
+' A menu that opens where the user clicks with the right button on the last widget.
+' It gives the chosen item, or "": pick$ = PopupMenu("Cut|Copy|-|Delete=Del").
+FUNCTION PopupMenu$ (items AS STRING)
+    DIM s AS LONG, keep AS LONG, item AS STRING, p AS LONG
+    s = fkSlot&(fkgScope + "popupmenu:" + items)
+    IF fkgPickSlot = s THEN
+        item = fkItem$(items, fkgPick)
+        p = INSTR(item, "=")
+        IF p THEN item = LEFT$(item, p - 1)
+        PopupMenu$ = item
+        fkgPickSlot = 0
+    END IF
+    IF fkgRight AND fkgPopup = 0 AND fkInside&(fkgLay.lastX, fkgLay.lastY, fkgLay.lastW, fkgLay.lastH) THEN
+        fkTheme
+        keep = fkgS: fkgS = s
+        fkOpenPopup 2, items, fkgMx, fkgMy, fkMenuWidth&(items), 0
+        fkgS = keep
+    END IF
+END FUNCTION
+
+' -1 once every so many seconds: IF FormTimer(1) THEN clock$ = TIME$. Timers of the
+' same length need an id to be told apart.
+FUNCTION FormTimer% (seconds AS DOUBLE, OPTIONAL id AS STRING = "")
+    DIM s AS LONG
+    s = fkSlot&("formtimer:" + STR$(seconds) + ":" + id)
+    IF fkgsTime(s) = 0 THEN fkgsTime(s) = fkgNow + seconds
+    IF fkgNow >= fkgsTime(s) THEN
+        fkgsTime(s) = fkgsTime(s) + seconds
+        IF fkgsTime(s) < fkgNow THEN fkgsTime(s) = fkgNow + seconds ' the program was busy
+        FormTimer% = -1
+    END IF
+END FUNCTION
+
+'-------------------------------------------------------------------------------
+' Icons
+'-------------------------------------------------------------------------------
+
+' The icon of the next button: NextIcon "save". With no text the button is only the icon.
+SUB NextIcon (which AS STRING)
+    fkgNextIcon = which
+END SUB
+
+' Draws an icon with its left edge at x and its middle at y; big <> 0 is twice as
+' large. There are: new open save print cut copy paste undo redo find add remove
+' delete edit ok close home settings user mail info warning question error left
+' right up down play pause stop refresh calendar clock image chart table list star
+' heart lock menu download upload cart.
+SUB FormIcon (which AS STRING, x AS LONG, y AS LONG, ink AS _UNSIGNED LONG, OPTIONAL big AS LONG = 0)
+    fkIcon which, x, y, big, ink
+END SUB
+
+' An icon of your own, or another shape for one there is: lines on a 16 by 16 grid.
+' "2 8 14 8" is a line; more points make it longer, "|" starts another one, and
+' "o 8 8 5" is a circle around (8, 8).
+SUB FormNewIcon (which AS STRING, shape AS STRING)
+    DIM i AS LONG
+    FOR i = 1 TO fkgIconN
+        IF fkgIconName(i) = LCASE$(which) THEN EXIT FOR
+    NEXT
+    IF i > 64 THEN EXIT SUB
+    IF i > fkgIconN THEN fkgIconN = i
+    fkgIconName(i) = LCASE$(which): fkgIconShape(i) = shape
+END SUB
+
+' Another word for one that formkit itself shows: FormWord "Cancel", "Annuler".
+' They are OK, Cancel, Yes, No, Open, Save, Choose, Name, Folder, Replace, the names
+' of the months and Sun to Sat.
+SUB FormWord (word AS STRING, shown AS STRING)
+    DIM i AS LONG
+    FOR i = 1 TO fkgWordN
+        IF fkgWordOf(i) = LCASE$(word) THEN EXIT FOR
+    NEXT
+    IF i > 64 THEN EXIT SUB
+    IF i > fkgWordN THEN fkgWordN = i
+    fkgWordOf(i) = LCASE$(word): fkgWordShown(i) = shown
+END SUB
+
+'-------------------------------------------------------------------------------
+' Windows in the window
+'-------------------------------------------------------------------------------
+
+' A window of your own over the others, with any widgets; the rest waits until it is
+' closed with DialogClose, Esc or its cross.
+'   IF Button("Settings") THEN
+'       DO WHILE DialogOpen("Settings", 360, 220)
+'           who$ = TextBox("Name", who$)
+'           IF PrimaryButton("OK") THEN DialogClose
+'       LOOP
+'   END IF
+FUNCTION DialogOpen% (title AS STRING, w AS LONG, h AS LONG)
+    DIM n AS LONG, x AS LONG, y AS LONG, wide AS LONG, high AS LONG, b AS LONG, hot AS LONG
+    n = fkgDlgN
+    IF n > 0 THEN IF fkgdKey(n) <> "win/" + title THEN n = 0
+    IF n > 0 THEN
+        IF fkgPopup = 0 THEN IF fkTakeKey%(27, 0) THEN fkgdDone(n) = -1
+        IF fkgQuit THEN fkgdDone(n) = -1
+        fkFinishFrame
+        IF fkgdDone(n) THEN fkDialogEnd: EXIT FUNCTION
+    ELSE
+        fkDialogBegin "win/" + title
+        n = fkgDlgN
+    END IF
+    fkDialogFrame
+    wide = w: high = h
+    fkDialogBox title, wide, high, x, y
+    b = fkU&(30)
+    hot = (fkInside&(x + wide - b - fkU&(10), y + fkU&(13), b, b) AND fkgPopup = 0)
+    IF hot THEN fkRound x + wide - b - fkU&(10), y + fkU&(13), b, b, fkgRound, fkMix~&(fkgcFace, fkgcInk, .08)
+    IF hot AND fkgPress THEN fkgdDone(n) = -1
+    fkIcon "close", x + wide - b - fkU&(10) + (b - fkU&(16)) \ 2, y + fkU&(13) + b \ 2, 0, fkgcMuted
+    ColumnAt x + fkU&(20), y + fkU&(56), wide - 2 * fkU&(20)
+    fkgLay.bottom = y + high - fkU&(20)
+    DialogOpen% = -1
+END FUNCTION
+
+' Ends the loop of DialogOpen.
+SUB DialogClose
+    IF fkgDlgN > 0 THEN fkgdDone(fkgDlgN) = -1
+END SUB
+
+' Lets the user choose a file that exists, and gives its full name, or "" when
+' cancelled. patterns is like "*.txt;*.bas".
+FUNCTION OpenBox$ (title AS STRING, OPTIONAL patterns AS STRING = "*", OPTIONAL folder AS STRING = "")
+    OpenBox$ = fkFileBox$(title, 1, "", patterns, folder)
+END FUNCTION
+
+' Lets the user choose where to save: file is the name to start with. Asks before a
+' file is replaced. Gives the full name, or "" when cancelled.
+FUNCTION SaveBox$ (title AS STRING, OPTIONAL file AS STRING = "", OPTIONAL patterns AS STRING = "*", OPTIONAL folder AS STRING = "")
+    SaveBox$ = fkFileBox$(title, 2, file, patterns, folder)
+END FUNCTION
+
+' Lets the user choose a folder, or gives "".
+FUNCTION FolderBox$ (title AS STRING, OPTIONAL folder AS STRING = "")
+    FolderBox$ = fkFileBox$(title, 3, "", "*", folder)
+END FUNCTION
+
+'-------------------------------------------------------------------------------
+' Messages
+'-------------------------------------------------------------------------------
+
 ' A message at the bottom of the window that goes away by itself.
 SUB Toast (text AS STRING, OPTIONAL seconds AS DOUBLE = 2.5)
+    IF fkgToastEnd <= fkgNow THEN fkgToastAt = fkgNow
     fkgToast = text
     fkgToastEnd = fkgNow + seconds
 END SUB
 
-' Shows a message and waits until the user presses OK.
-SUB MsgBox (title AS STRING, text AS STRING)
+' Shows a message and waits until the user presses OK. icon is "" or the name of an
+' icon: "info", "ok", "warning", "error".
+SUB MsgBox (title AS STRING, text AS STRING, OPTIONAL icon AS STRING = "")
     DIM none AS STRING, answer AS LONG
-    answer = fkDialog&(title, text, "OK", none, 0)
+    answer = fkDialog&(title, text, "OK", none, 0, icon)
 END SUB
 
 ' Asks and waits for the answer: the number of the button chosen, from 1, or 0
 ' when the user pressed Esc or closed the window. The first button is the main one.
 '   IF AskBox("Delete", "Delete this file?", "Delete|Cancel") = 1 THEN ...
-FUNCTION AskBox& (title AS STRING, text AS STRING, OPTIONAL buttons AS STRING = "Yes|No")
+FUNCTION AskBox& (title AS STRING, text AS STRING, OPTIONAL buttons AS STRING = "Yes|No", OPTIONAL icon AS STRING = "")
     DIM none AS STRING
-    AskBox& = fkDialog&(title, text, buttons, none, 0)
+    AskBox& = fkDialog&(title, text, buttons, none, 0, icon)
 END FUNCTION
 
 ' Asks for a line of text and waits; value is the text to start with. It gives ""
@@ -1145,12 +2014,12 @@ END FUNCTION
 FUNCTION InputBox$ (title AS STRING, text AS STRING, OPTIONAL value AS STRING = "")
     DIM answer AS STRING
     answer = value
-    fkgCancelled = (fkDialog&(title, text, "OK|Cancel", answer, -1) <> 1)
+    fkgCancelled = (fkDialog&(title, text, "OK|Cancel", answer, -1, "") <> 1)
     IF fkgCancelled THEN answer = ""
     InputBox$ = answer
 END FUNCTION
 
-' -1 when the last InputBox was cancelled.
+' -1 when the last InputBox, OpenBox, SaveBox or FolderBox was cancelled.
 FUNCTION IsCancelled%
     IsCancelled% = (fkgCancelled <> 0)
 END FUNCTION
@@ -1169,7 +2038,9 @@ SUB fkStartFrame
     IF fkgOpen = 0 THEN Form "", 640, 480
     t = TIMER(.001)
     IF t < fkgClock THEN fkgClock = fkgClock - 86400 ' midnight
-    fkgNow = fkgNow + t - fkgClock
+    fkgTick = t - fkgClock
+    fkgNow = fkgNow + fkgTick
+    IF fkgTick > .05 THEN fkgTick = .05
     fkgClock = t
     fkgFrame = fkgFrame + 1
     fkgSlotHint = 0: fkgStripHint = 0: fkgOrderN = 0: fkgTipSeen = 0
@@ -1178,7 +2049,7 @@ SUB fkStartFrame
     IF _RESIZE THEN
         w = _RESIZEWIDTH: h = _RESIZEHEIGHT
         IF w >= 64 AND h >= 64 AND (w <> fkgW OR h <> fkgH) THEN
-            fkgW = w: fkgH = h
+            fkgW = w: fkgH = h: fkgSizedAt = fkgNow
             fkNewScreen
         END IF
     END IF
@@ -1204,12 +2075,13 @@ SUB fkFinishFrame
     fkgClipX1 = 0: fkgClipY1 = 0: fkgClipX2 = fkgW - 1: fkgClipY2 = fkgH - 1
     _DEST fkgCanvas
     fkTheme
-    IF fkgPopup THEN fkPopupFrame
+    IF fkgPopup THEN fkPopupFrame: fkgClipX1 = 0: fkgClipY1 = 0: fkgClipX2 = fkgW - 1: fkgClipY2 = fkgH - 1
     IF fkgToastEnd > fkgNow THEN
         show = fkFit$(fkgToast, fkgBody, fkgW - fkU&(72))
         w = fkSpan&(show, fkgBody, LEN(show)) + fkU&(36): h = fkU&(38)
         x = (fkgW - w) \ 2: y = fkgH - h - fkU&(18)
-        IF fkgToastEnd - fkgNow < .15 THEN y = y + CLNG((.15 - (fkgToastEnd - fkgNow)) * 400)
+        y = y + CLNG((h + fkU&(20)) * (1 - fkPart!(fkgToastAt, .3)))
+        IF fkgToastEnd - fkgNow < .15 AND fkgMotion > 0 THEN y = y + CLNG((.15 - (fkgToastEnd - fkgNow)) * 400)
         fkRound x, y, w, h, h \ 2, fkgcInk
         fkText x + fkU&(18), y + h \ 2, show, fkgBody, fkgcFace
     END IF
@@ -1240,9 +2112,11 @@ SUB fkFinishFrame
             END IF
             fkgFocus = fkgOrder(n)
             fkgsAnchor(fkgFocus) = 0: fkgsCaret(fkgFocus) = 2000000000 ' all of a text box is selected
-            fkgByKey = -1: fkgCaretAt = fkgNow
+            fkgByKey = -1: fkgCaretAt = fkgNow: fkgTabFrame = fkgFrame
         END IF
     NEXT
+    ' a dialog starts at its first widget
+    IF fkgDlgN > 0 AND fkgFocus = 0 AND fkgOrderN > 0 THEN IF fkgdTurn(fkgDlgN) = 1 THEN fkgFocus = fkgOrder(1): fkgsAnchor(fkgFocus) = 0: fkgsCaret(fkgFocus) = 2000000000
     IF fkgFocus THEN
         IF fkgsFrame(fkgFocus) <> fkgFrame THEN fkgFocus = 0
     END IF
@@ -1252,6 +2126,9 @@ SUB fkFinishFrame
     IF fkgShape <> fkgCursor THEN _MOUSESHOW fkgShape: fkgCursor = fkgShape
     _DEST 0
     _PUTIMAGE (0, 0), fkgCanvas, 0
+    IF fkgClean < -1 THEN _FREEIMAGE fkgClean: fkgClean = 0
+    IF fkgFadeImg < -1 THEN fkgClean = _COPYIMAGE(fkgCanvas, 32)
+    fkDrawFade
     _DISPLAY
     IF fkgNow - fkgBusyAt < 2 OR fkgToastEnd > fkgNow THEN _LIMIT 60 ELSE _LIMIT 30
 END SUB
@@ -1260,18 +2137,24 @@ END SUB
 SUB fkClearNext
     fkgNext = fkgNoNext
     fkgNextHint = "": fkgNextTip = "": fkgNextId = "": fkgNextStyle = ""
+    fkgNextIcon = "": fkgNextList = "": fkgNextMask = ""
 END SUB
 
 ' Reads the mouse up to the next press or release, so that a quick click is not
 ' lost, and all the keys.
 SUB fkPoll
     DIM k AS LONG, b AS LONG, x AS LONG, y AS LONG, more AS LONG
-    fkgPress = 0: fkgRelease = 0: fkgWheel = 0: fkgDouble = 0: fkgKeyN = 0
+    fkgPress = 0: fkgRelease = 0: fkgRight = 0: fkgWheel = 0: fkgDouble = 0: fkgKeyN = 0
     DO WHILE _MOUSEINPUT
         x = _MOUSEX: y = _MOUSEY
         IF x <> fkgMx OR y <> fkgMy THEN fkgBusyAt = fkgNow: fkgTipAt = fkgNow
         fkgMx = x: fkgMy = y
         fkgWheel = fkgWheel + _MOUSEWHEEL
+        IF _MOUSEBUTTON(2) <> fkgRightDown THEN
+            fkgRightDown = _MOUSEBUTTON(2)
+            fkgRight = fkgRightDown
+            IF fkgRight THEN more = -1: EXIT DO
+        END IF
         b = _MOUSEBUTTON(1)
         IF b <> fkgDown THEN
             fkgDown = b
@@ -1364,7 +2247,8 @@ FUNCTION fkShortcut& (keys AS STRING)
     FOR i = 1 TO fkgKeyN
         k = fkgKey(i)
         IF k >= 97 AND k <= 122 THEN k = k - 32
-        IF k = code AND fkgKeyMod(i) = mods THEN
+        ' a sign such as + or * may need Shift on this keyboard
+        IF k = code AND (fkgKeyMod(i) = mods OR (mods = 0 AND fkgKeyMod(i) = 1 AND code > 32 AND code < 65)) THEN
             fkgKey(i) = 0
             fkShortcut& = -1
             EXIT FUNCTION
@@ -1395,9 +2279,11 @@ FUNCTION fkSlot& (key AS STRING)
                 IF fkgsFrame(i) < fkgsFrame(best) THEN best = i
             NEXT
         END IF
-        fkgsKey(best) = key
-        fkgsCaret(best) = 0: fkgsAnchor(best) = 0: fkgsScroll(best) = 0
+        fkgsKey(best) = key: fkgsFrame(best) = -9
+        fkgsCaret(best) = 0: fkgsAnchor(best) = 0: fkgsScroll(best) = 0: fkgsMemo(best) = "": fkgsTime(best) = 0: fkgsGlide(best) = 0
     END IF
+    ' it was not there in the last frame
+    fkgFresh = (fkgsFrame(best) < fkgFrame - 1)
     fkgsFrame(best) = fkgFrame
     fkgSlotHint = best
     fkSlot& = best
@@ -1411,11 +2297,15 @@ SUB fkWidget (kind AS STRING, text AS STRING, w AS LONG, h AS LONG, canFocus AS 
     fkgKind = kind
     fkLook kind
     IF fkgNextId <> "" THEN fkgS = fkSlot&(fkgScope + "#" + fkgNextId) ELSE fkgS = fkSlot&(fkgScope + kind + ":" + text)
+    fkgIsNew = fkgFresh
     fkPlace w, h
+    IF fkgNextEnter <> "" THEN fkEnter kind + STR$(fkgS)
     fkgOff = (fkgCur.dis <> 0)
     inside = fkInside&(fkgX, fkgY, fkgWw, fkgHh)
     fkgHover = (inside AND fkgPopup = 0 AND (fkgActive = 0 OR fkgActive = fkgS))
     fkTipHere fkgS
+    fkgCurIcon = fkgNextIcon: fkgCurList = fkgNextList: fkgCurMask = fkgNextMask
+    fkgNextIcon = "": fkgNextList = "": fkgNextMask = ""
     IF fkgOff THEN
         fkgHover = 0
     ELSE
@@ -1425,10 +2315,16 @@ SUB fkWidget (kind AS STRING, text AS STRING, w AS LONG, h AS LONG, canFocus AS 
         END IF
         IF canFocus THEN
             IF fkgOrderN < fkgMaxSlots THEN fkgOrderN = fkgOrderN + 1: fkgOrder(fkgOrderN) = fkgS
-            fkgFocused = (fkgFocus = fkgS)
+            ' while a menu is open the keys are for it
+            fkgFocused = (fkgFocus = fkgS AND (fkgPopup = 0 OR fkgPopup = fkgS))
+            ' Tab brings a widget of a scroll box into sight
+            IF fkgFocused <> 0 AND fkgScrollSlot <> 0 AND fkgTabFrame = fkgFrame - 1 THEN
+                IF fkgY < fkgScrollY THEN fkgsScroll(fkgScrollSlot) = fkgsScroll(fkgScrollSlot) - (fkgScrollY - fkgY) - fkU&(8)
+                IF fkgY + fkgHh > fkgScrollY + fkgScrollH THEN fkgsScroll(fkgScrollSlot) = fkgsScroll(fkgScrollSlot) + fkgY + fkgHh - fkgScrollY - fkgScrollH + fkU&(8)
+            END IF
         END IF
         SELECT CASE kind
-            CASE "button", "primarybutton", "checkbox", "switchbox", "radiobutton", "combobox", "custombox"
+            CASE "button", "primarybutton", "checkbox", "switchbox", "radiobutton", "combobox", "custombox", "linktext", "expandbox", "datebox", "colorbox"
                 IF fkgRelease AND fkgActive = fkgS AND inside THEN fkgHit = -1
                 IF fkgFocused AND fkgPopup = 0 THEN
                     IF fkTakeKey%(32, 0) THEN fkgHit = -1
@@ -1436,16 +2332,23 @@ SUB fkWidget (kind AS STRING, text AS STRING, w AS LONG, h AS LONG, canFocus AS 
                 END IF
         END SELECT
     END IF
+    ' how far its colours have gone towards those of the mouse over it
+    fkgHeat = 0
+    IF fkgHover THEN fkgHeat = .08
+    IF fkgHover <> 0 AND fkgActive = fkgS AND fkgDown <> 0 THEN fkgHeat = .2
+    fkgHeat = fkEase!(1, fkgHeat, .16)
     fkgNextHint = ""
 END SUB
 
 ' A widget that only shows something.
 SUB fkPlain (kind AS STRING, w AS LONG, h AS LONG)
-    fkgChanged = 0: fkgSubmitted = 0: fkgHeader = 0: fkgHit = 0: fkgFocused = 0: fkgOff = 0: fkgS = 0
+    fkgChanged = 0: fkgSubmitted = 0: fkgHeader = 0: fkgHit = 0: fkgFocused = 0: fkgOff = 0: fkgS = 0: fkgHeat = 0
     fkLook kind
     fkPlace w, h
+    IF fkgNextEnter <> "" THEN fkEnter kind + fkgNextId
     fkgHover = (fkInside&(fkgX, fkgY, fkgWw, fkgHh) AND fkgPopup = 0)
     fkTipHere -fkgX * 4096 - fkgY
+    fkgCurIcon = fkgNextIcon: fkgNextIcon = ""
     fkgNextHint = ""
 END SUB
 
@@ -1533,7 +2436,7 @@ END SUB
 
 ' One line of text; usual is its font when no style says another.
 SUB fkTextLine (kind AS STRING, text AS STRING, usual AS LONG, h AS LONG)
-    DIM w AS LONG, x AS LONG, high AS LONG, show AS STRING, ink AS _UNSIGNED LONG, font AS LONG, style AS STRING
+    DIM w AS LONG, x AS LONG, high AS LONG, show AS STRING, ink AS _UNSIGNED LONG, font AS LONG, style AS STRING, room AS LONG
     style = fkgNextStyle
     fkLook kind
     fkgNextStyle = style
@@ -1541,23 +2444,30 @@ SUB fkTextLine (kind AS STRING, text AS STRING, usual AS LONG, h AS LONG)
     IF fkgBody <> fkgPlainFont THEN font = fkgBody
     high = fkU&(h)
     w = fkSpan&(text, font, LEN(text))
+    IF fkgNextIcon <> "" THEN room = fkU&(24)
+    w = w + room
     IF w < 1 THEN w = 1
     IF fkgNext.align <> 0 OR w > fkFlowWidth& THEN w = 0
     fkPlain kind, w, high
     ink = fkgcInk
     IF usual = fkgSmall THEN ink = fkgcMuted
     IF fkgCur.hasInk THEN ink = fkgCur.ink
-    show = fkFit$(text, font, fkgWw)
+    show = fkFit$(text, font, fkgWw - room)
     x = fkgX
-    IF fkgCur.align THEN x = x + (fkgWw - fkSpan&(show, font, LEN(show))) * fkgCur.align \ 2
-    fkText x, fkgY + fkgHh \ 2, show, font, ink
+    IF fkgCur.align THEN x = x + (fkgWw - room - fkSpan&(show, font, LEN(show))) * fkgCur.align \ 2
+    IF room THEN fkIcon fkgCurIcon, x, fkgY + fkgHh \ 2, 0, ink
+    fkText x + room, fkgY + fkgHh \ 2, show, font, ink
 END SUB
 
 FUNCTION fkAnyButton% (text AS STRING, primary AS LONG)
-    DIM show AS STRING, ink AS _UNSIGNED LONG, r AS LONG, kind AS STRING
+    DIM show AS STRING, ink AS _UNSIGNED LONG, r AS LONG, kind AS STRING, w AS LONG, x AS LONG, room AS LONG, key AS STRING
     kind = "button"
     IF primary THEN kind = "primarybutton"
-    fkWidget kind, text, fkSpan&(text, fkgBody, LEN(text)) + 2 * fkU&(18), fkU&(34), -1
+    key = text
+    w = fkSpan&(text, fkgBody, LEN(text)) + 2 * fkU&(18)
+    IF fkgNextIcon <> "" THEN room = fkU&(24)
+    IF room > 0 AND text = "" THEN room = fkU&(16): w = fkU&(24): key = fkgNextIcon
+    fkWidget kind, key, w + room, fkU&(34), -1
     r = fkgRound
     IF primary THEN
         fkRound fkgX, fkgY, fkgWw, fkgHh, r, fkShade~&(fkgcAccent)
@@ -1568,8 +2478,10 @@ FUNCTION fkAnyButton% (text AS STRING, primary AS LONG)
         ink = fkInk~&
     END IF
     fkRing fkgX, fkgY, fkgWw, fkgHh, r
-    show = fkFit$(text, fkgBody, fkgWw - fkU&(12))
-    fkText fkgX + (fkgWw - fkSpan&(show, fkgBody, LEN(show))) \ 2, fkgY + fkgHh \ 2, show, fkgBody, ink
+    show = fkFit$(text, fkgBody, fkgWw - fkU&(12) - room)
+    x = fkgX + (fkgWw - room - fkSpan&(show, fkgBody, LEN(show))) \ 2
+    IF room THEN fkIcon fkgCurIcon, x, fkgY + fkgHh \ 2, 0, ink
+    fkText x + room, fkgY + fkgHh \ 2, show, fkgBody, ink
     fkAnyButton% = (fkgHit <> 0)
 END FUNCTION
 
@@ -1592,7 +2504,7 @@ FUNCTION fkRows& (value AS LONG, first AS LONG, count AS LONG, rh AS LONG, y AS 
     bar = 0
     IF count * rh > h THEN bar = fkU&(12)
     fkgBar = bar
-    IF fkgPress AND fkgHover AND fkgMy >= y AND fkgMy < y + h AND fkgMx < fkgX + fkgWw - bar THEN
+    IF (fkgPress OR fkgRight) AND fkgHover AND fkgMy >= y AND fkgMy < y + h AND fkgMx < fkgX + fkgWw - bar THEN
         r = first + (fkgMy - y + top) \ rh
         IF r <= last THEN
             now = r
@@ -1625,9 +2537,19 @@ END FUNCTION
 ' Draws and drags a scroll bar; gives the new scroll position. The wheel works in
 ' the part of the widget from wy, wh high.
 FUNCTION fkScrollBar& (x AS LONG, y AS LONG, w AS LONG, h AS LONG, total AS LONG, seen AS LONG, start AS LONG, wheelStep AS LONG, wy AS LONG, wh AS LONG)
-    DIM top AS LONG, size AS LONG, ty AS LONG, ink AS _UNSIGNED LONG
+    DIM top AS LONG, size AS LONG, ty AS LONG, ink AS _UNSIGNED LONG, move AS DOUBLE
     top = start
-    IF fkgHover AND fkgWheel <> 0 AND fkgMy >= wy AND fkgMy < wy + wh THEN top = top + fkgWheel * wheelStep: fkgWheel = 0
+    IF fkgHover AND fkgWheel <> 0 AND fkgMy >= wy AND fkgMy < wy + wh THEN fkgsGlide(fkgS) = fkgsGlide(fkgS) + fkgWheel * wheelStep: fkgWheel = 0
+    ' the wheel moves it softly: a part of what is left in every frame
+    IF fkgsGlide(fkgS) <> 0 THEN
+        move = fkgsGlide(fkgS)
+        IF fkgMotion > 0 THEN move = move * (1 - EXP(-fkgTick * 30 * fkgMotion))
+        IF ABS(move) < 1 THEN move = SGN(move)
+        IF ABS(fkgsGlide(fkgS)) < 1 THEN move = 0: fkgsGlide(fkgS) = 0
+        top = top + CLNG(move): fkgsGlide(fkgS) = fkgsGlide(fkgS) - CLNG(move)
+        fkgBusyAt = fkgNow
+        IF top < 0 OR top > total - seen THEN fkgsGlide(fkgS) = 0
+    END IF
     IF total > seen AND h > 0 THEN
         size = (h * seen) \ total
         IF size < fkU&(24) THEN size = fkU&(24)
@@ -1662,9 +2584,633 @@ SUB fkRowBack (y AS LONG, h AS LONG, chosen AS LONG)
     END IF
 END SUB
 
-FUNCTION fkRowInk~& (chosen AS LONG)
-    fkRowInk~& = fkInk~&
+'-------------------------------------------------------------------------------
+' Tables
+'-------------------------------------------------------------------------------
+
+' TableBox and GridBox.
+FUNCTION fkTable& (kind AS STRING, heads AS STRING, cells() AS STRING, count AS LONG, value AS LONG)
+    DIM now AS LONG, first AS LONG, col AS LONG, cols AS LONG, i AS LONG, j AS LONG, rh AS LONG, hh AS LONG
+    DIM x AS LONG, y AS LONG, top AS LONG, p AS LONG, one AS STRING, used AS LONG, free AS LONG, room AS LONG, cellText AS STRING
+    DIM cw(1 TO 64) AS LONG, cr(1 TO 64) AS LONG, cn(1 TO 64) AS STRING, fixed(1 TO 64) AS LONG, cx(1 TO 65) AS LONG
+    DIM c1 AS LONG, c2 AS LONG, c3 AS LONG, c4 AS LONG, edits AS LONG, focus AS LONG, cur AS LONG, begin AS LONG, finish AS LONG
+    DIM ed AS LONG, edited AS LONG, s AS LONG, ey AS LONG, onCell AS LONG, keepOff AS LONG
+    first = LBOUND(cells, 1): col = LBOUND(cells, 2)
+    fkWidget kind, heads, 0, fkU&(220), -1
+    s = fkgS
+    edits = (kind = "gridbox" AND fkgCur.readOnly = 0 AND fkgOff = 0)
+    cols = fkCount&(heads)
+    IF cols > 64 THEN cols = 64
+    IF cols > UBOUND(cells, 2) - col + 1 THEN cols = UBOUND(cells, 2) - col + 1
+    FOR j = 1 TO cols
+        one = fkItem$(heads, j)
+        IF RIGHT$(one, 1) = "!" THEN fixed(j) = -1: one = LEFT$(one, LEN(one) - 1)
+        IF RIGHT$(one, 1) = ">" THEN cr(j) = -1: one = LEFT$(one, LEN(one) - 1)
+        p = INSTR(one, ":")
+        IF p THEN cw(j) = VAL(MID$(one, p + 1)): one = LEFT$(one, p - 1)
+        IF cw(j) > 0 THEN used = used + cw(j) ELSE free = free + 1
+        cn(j) = one
+    NEXT
+    room = fkgWw - fkU&(12) - used
+    IF room < free * fkU&(40) THEN room = free * fkU&(40)
+    p = 0
+    cx(1) = fkgX + fkU&(2)
+    FOR j = 1 TO cols
+        IF cw(j) <= 0 THEN p = p + 1: cw(j) = (room * p) \ free - (room * (p - 1)) \ free
+        cx(j + 1) = cx(j) + cw(j)
+    NEXT
+    rh = fkU&(28): hh = fkU&(30)
+    fkBox fkgX, fkgY, fkgWw, fkgHh, fkgRound, fkgcFace, fkEdge~&
+    ' the cell that is being changed keeps the arrows and Enter for itself
+    focus = fkgFocused
+    IF fkgEditSlot = s THEN
+        edited = fkgEditRow
+        IF edited < first OR edited > first + count - 1 THEN fkgEditSlot = 0: edited = 0
+    END IF
+    IF fkgEditSlot = s THEN
+        ey = fkgY + hh + (edited - first) * rh - fkgsScroll(s)
+        onCell = (fkgMx >= cx(fkgEditCol) AND fkgMx < cx(fkgEditCol + 1) AND fkgMy >= ey AND fkgMy < ey + rh)
+        IF focus = 0 OR (fkgPress <> 0 AND onCell = 0) THEN
+            finish = 1
+        ELSE
+            fkgFocused = 0
+            IF fkTakeKey%(13, 0) OR fkTakeKey%(20480, 0) THEN finish = 2
+            IF fkTakeKey%(18432, 0) THEN finish = 3
+            IF fkTakeKey%(9, 0) THEN finish = 4
+            IF fkTakeKey%(27, 0) THEN finish = 5
+        END IF
+        keepOff = fkgPress
+        IF onCell THEN fkgPress = 0
+    END IF
+    now = fkRows&(value, first, count, rh, fkgY + hh, fkgHh - hh - fkU&(4))
+    IF edited <> 0 AND fkgEditSlot = s THEN fkgPress = keepOff
+    fkgFocused = focus
+    top = fkgsScroll(s)
+    cur = fkgsCaret(s)
+    IF cur < 1 THEN cur = 1
+    IF cur > cols THEN cur = cols
+    IF kind = "gridbox" THEN
+        IF fkgPress AND fkgHover AND fkgPart = 0 AND fkgMy >= fkgY + hh THEN
+            FOR j = 1 TO cols
+                IF fkgMx >= cx(j) AND fkgMx < cx(j + 1) THEN cur = j
+            NEXT
+        END IF
+        IF finish THEN
+            IF finish <> 5 AND cells(edited, col + fkgEditCol - 1) <> fkgEditText THEN
+                cells(edited, col + fkgEditCol - 1) = fkgEditText: fkgChanged = -1
+            END IF
+            fkgEditSlot = 0: fkgSubmitted = 0
+            IF finish = 2 AND now < first + count - 1 THEN now = now + 1: fkgChanged = -1
+            IF finish = 3 AND now > first THEN now = now - 1: fkgChanged = -1
+            IF finish = 2 OR finish = 3 THEN
+                IF (now - first + 1) * rh > top + fkgHh - hh - fkU&(4) THEN top = (now - first + 1) * rh - (fkgHh - hh - fkU&(4))
+                IF (now - first) * rh < top THEN top = (now - first) * rh
+                fkgsScroll(s) = top
+            END IF
+            IF finish = 4 THEN
+                DO WHILE cur < cols
+                    cur = cur + 1
+                    IF fixed(cur) = 0 THEN begin = 1: EXIT DO
+                LOOP
+            END IF
+        ELSEIF edits AND focus AND fkgEditSlot <> s AND now >= first THEN
+            IF fkTakeKey%(19200, 0) AND cur > 1 THEN cur = cur - 1
+            IF fkTakeKey%(19712, 0) AND cur < cols THEN cur = cur + 1
+            IF fkgSubmitted OR fkTakeKey%(15360, 0) THEN begin = 1
+            IF fkTakeKey%(21248, 0) AND fixed(cur) = 0 THEN cells(now, col + cur - 1) = "": fkgChanged = -1
+            FOR i = 1 TO fkgKeyN
+                IF (fkgKeyMod(i) AND 6) = 0 AND ((fkgKey(i) >= 32 AND fkgKey(i) < 127) OR fkgKey(i) >= &H40000000) THEN begin = 2
+            NEXT
+            fkgSubmitted = 0
+        END IF
+        IF fixed(cur) THEN begin = 0
+        IF begin THEN
+            fkgEditSlot = s: fkgEditRow = now: fkgEditCol = cur: edited = now
+            fkgEditText = cells(now, col + cur - 1)
+            IF begin = 2 THEN fkgEditText = ""
+            ed = fkSlot&(fkgsKey(s) + "/cell")
+            fkgsCaret(ed) = LEN(fkgEditText): fkgsAnchor(ed) = 0: fkgsScroll(ed) = 0
+            fkgUndoSlot = 0: fkgCaretAt = fkgNow
+        END IF
+        fkgsCaret(s) = cur: fkgGridCol = cur
+    END IF
+    c1 = fkgClipX1: c2 = fkgClipY1: c3 = fkgClipX2: c4 = fkgClipY2
+    fkClip fkgX + 1, fkgY + 1, fkgWw - 2, hh
+    FOR j = 1 TO cols
+        x = cx(j)
+        IF fkgHover AND fkgMy < fkgY + hh AND fkgMx >= x AND fkgMx < x + cw(j) THEN
+            fkFill x, fkgY + fkU&(3), cw(j), hh - fkU&(5), fkMix~&(fkgcFace, fkgcInk, .06)
+            IF fkgPress THEN fkgHeader = j
+        END IF
+        one = fkFit$(cn(j), fkgSmall, cw(j) - fkU&(18))
+        p = x + fkU&(10)
+        IF cr(j) THEN p = x + cw(j) - fkU&(10) - fkSpan&(one, fkgSmall, LEN(one))
+        fkText p, fkgY + hh \ 2, one, fkgSmall, fkgcMuted
+    NEXT
+    fkFill fkgX + 1, fkgY + hh - 1, fkgWw - 2, 1, fkgcLine
+    fkgClipX1 = c1: fkgClipY1 = c2: fkgClipX2 = c3: fkgClipY2 = c4
+    fkClip fkgX + 1, fkgY + hh, fkgWw - 2, fkgHh - hh - fkU&(4)
+    FOR i = top \ rh TO count - 1
+        y = fkgY + hh + i * rh - top
+        IF y > fkgY + fkgHh THEN EXIT FOR
+        fkRowBack y, rh, first + i = now
+        FOR j = 1 TO cols
+            x = cx(j)
+            cellText = fkFit$(cells(first + i, col + j - 1), fkgBody, cw(j) - fkU&(18))
+            p = x + fkU&(10)
+            IF cr(j) THEN p = x + cw(j) - fkU&(10) - fkSpan&(cellText, fkgBody, LEN(cellText))
+            fkText p, y + rh \ 2, cellText, fkgBody, fkInk~&
+            IF kind = "gridbox" AND j < cols THEN fkFill x + cw(j) - 1, y, 1, rh, fkMix~&(fkgcFace, fkgcLine, .5)
+        NEXT
+        IF kind = "gridbox" THEN
+            fkFill fkgX + 1, y + rh - 1, fkgWw - 2 - fkgBar, 1, fkMix~&(fkgcFace, fkgcLine, .5)
+            IF first + i = now AND focus <> 0 THEN fkOutline cx(cur), y, cw(cur), rh, 2, fkgcAccent, 2
+        END IF
+    NEXT
+    IF kind = "gridbox" AND fkgEditSlot = s THEN
+        ' the cell becomes a text box with a state of its own
+        ed = fkSlot&(fkgsKey(s) + "/cell")
+        ey = fkgY + hh + (edited - first) * rh - top
+        one = fkgEditText
+        fkgS = ed
+        IF fkgActive = s AND fkgPart = 0 THEN fkgActive = ed
+        i = fkgChanged
+        fkgKind = "textbox"
+        fkField one, cx(fkgEditCol), ey, cw(fkgEditCol), rh, 0
+        fkgKind = kind
+        fkgChanged = i: fkgSubmitted = 0
+        IF fkgActive = ed THEN fkgActive = s
+        fkgS = s
+        fkgEditText = one
+    END IF
+    fkgClipX1 = c1: fkgClipY1 = c2: fkgClipX2 = c3: fkgClipY2 = c4
+    fkRing fkgX, fkgY, fkgWw, fkgHh, fkgRound
+    fkTable& = now
 END FUNCTION
+
+' The box of a check box or of a row that can be ticked. part is 0 to 1: the colour
+' grows from the middle, then the tick is there.
+SUB fkTick (x AS LONG, y AS LONG, b AS LONG, r AS LONG, part AS SINGLE)
+    DIM size AS LONG, k AS SINGLE
+    IF part < 1 THEN fkBox x, y, b, b, r, fkgcFace, fkEdge~&
+    IF part <= 0 THEN EXIT SUB
+    size = CLNG(b * part)
+    IF (b - size) MOD 2 THEN size = size + 1
+    fkRound x + (b - size) \ 2, y + (b - size) \ 2, size, size, r, fkShade~&(fkgcAccent)
+    IF part < .5 THEN EXIT SUB
+    k = (part - .5) * 2
+    fkStroke x + b * .25, y + b * .52, x + b * .43, y + b * .71, b * .11, fkgcOnAccent
+    fkStroke x + b * .43, y + b * .71, x + b * (.43 + .33 * k), y + b * (.71 - .4 * k), b * .11, fkgcOnAccent
+END SUB
+
+'-------------------------------------------------------------------------------
+' Dates and colours
+'-------------------------------------------------------------------------------
+
+' A date as "2026-12-31", from that or from the form of DATE$; "" when it is none.
+FUNCTION fkDate$ (text AS STRING)
+    DIM y AS LONG, m AS LONG, d AS LONG
+    IF LEN(text) <> 10 THEN EXIT FUNCTION
+    IF MID$(text, 5, 1) = "-" THEN
+        y = VAL(LEFT$(text, 4)): m = VAL(MID$(text, 6, 2)): d = VAL(MID$(text, 9, 2))
+    ELSEIF MID$(text, 3, 1) = "-" OR MID$(text, 3, 1) = "/" THEN
+        m = VAL(LEFT$(text, 2)): d = VAL(MID$(text, 4, 2)): y = VAL(MID$(text, 7, 4))
+    END IF
+    IF y < 1 OR m < 1 OR m > 12 OR d < 1 THEN EXIT FUNCTION
+    IF d > fkDaysIn&(y, m) THEN EXIT FUNCTION
+    fkDate$ = fkIso$(y, m, d)
+END FUNCTION
+
+FUNCTION fkIso$ (y AS LONG, m AS LONG, d AS LONG)
+    fkIso$ = RIGHT$("000" + LTRIM$(STR$(y)), 4) + "-" + RIGHT$("0" + LTRIM$(STR$(m)), 2) + "-" + RIGHT$("0" + LTRIM$(STR$(d)), 2)
+END FUNCTION
+
+FUNCTION fkDaysIn& (y AS LONG, m AS LONG)
+    fkDaysIn& = 31
+    IF m = 4 OR m = 6 OR m = 9 OR m = 11 THEN fkDaysIn& = 30
+    IF m = 2 THEN
+        fkDaysIn& = 28
+        IF (y MOD 4 = 0 AND y MOD 100 <> 0) OR y MOD 400 = 0 THEN fkDaysIn& = 29
+    END IF
+END FUNCTION
+
+FUNCTION fkMonth$ (m AS LONG)
+    fkMonth$ = fkSay$(fkItem$("January|February|March|April|May|June|July|August|September|October|November|December", m))
+END FUNCTION
+
+' The weekday of the first day of a month: 0 is Sunday.
+FUNCTION fkWeekday& (y AS LONG, m AS LONG)
+    DIM a AS LONG, b AS LONG
+    a = y: b = m
+    IF b < 3 THEN b = b + 12: a = a - 1
+    fkWeekday& = (1 + (13 * (b + 1)) \ 5 + a + a \ 4 - a \ 100 + a \ 400 + 6) MOD 7
+END FUNCTION
+
+' Draws a month and lets the user choose a day of it; slot keeps which month. -1 when
+' a day was chosen, which is in pick.
+FUNCTION fkCalendar& (slot AS LONG, x AS LONG, y AS LONG, w AS LONG, pick AS STRING, live AS LONG, keys AS LONG)
+    DIM yy AS LONG, mm AS LONG, d AS LONG, i AS LONG, cw AS LONG, ch AS LONG, cx AS LONG, cy AS LONG, start AS LONG, days AS LONG
+    DIM one AS STRING, now AS STRING, today AS STRING, b AS LONG, hot AS LONG, ink AS _UNSIGNED LONG, move AS LONG, font AS LONG
+    yy = fkgsScroll(slot) \ 12: mm = fkgsScroll(slot) MOD 12 + 1
+    cw = (w - 2 * fkU&(10)) \ 7: ch = fkU&(30): b = fkU&(30)
+    IF keys THEN
+        IF fkTakeKey%(19200, 0) THEN move = -1
+        IF fkTakeKey%(19712, 0) THEN move = 1
+        IF fkTakeKey%(18432, 0) THEN move = -7
+        IF fkTakeKey%(20480, 0) THEN move = 7
+        IF move THEN
+            now = pick
+            IF now = "" THEN now = fkDate$(DATE$)
+            d = VAL(MID$(now, 9, 2)) + move
+            yy = VAL(LEFT$(now, 4)): mm = VAL(MID$(now, 6, 2))
+            IF d < 1 THEN
+                mm = mm - 1
+                IF mm < 1 THEN mm = 12: yy = yy - 1
+                d = d + fkDaysIn&(yy, mm)
+            ELSEIF d > fkDaysIn&(yy, mm) THEN
+                d = d - fkDaysIn&(yy, mm)
+                mm = mm + 1
+                IF mm > 12 THEN mm = 1: yy = yy + 1
+            END IF
+            pick = fkIso$(yy, mm, d): fkCalendar& = 1
+        END IF
+        IF fkTakeKey%(18688, 0) THEN mm = mm - 1
+        IF fkTakeKey%(20736, 0) THEN mm = mm + 1
+    END IF
+    ' the head: month and year between two arrows
+    FOR i = 0 TO 1
+        cx = x + fkU&(8) + i * (w - b - 2 * fkU&(8)): cy = y + fkU&(7)
+        hot = live <> 0 AND fkInside&(cx, cy, b, b) <> 0
+        IF hot THEN fkRound cx, cy, b, b, fkU&(5), fkMix~&(fkgcFace, fkgcInk, .08)
+        IF hot AND fkgPress THEN mm = mm + 2 * i - 1
+        fkIcon fkItem$("left|right", i + 1), cx + (b - fkU&(16)) \ 2, cy + b \ 2, 0, fkgcMuted
+    NEXT
+    IF live <> 0 AND fkgWheel <> 0 THEN mm = mm + SGN(fkgWheel): fkgWheel = 0
+    IF mm < 1 THEN mm = 12: yy = yy - 1
+    IF mm > 12 THEN mm = 1: yy = yy + 1
+    IF yy < 1 THEN yy = 1
+    fkgsScroll(slot) = yy * 12 + mm - 1
+    one = fkMonth$(mm) + STR$(yy)
+    fkText x + (w - fkSpan&(one, fkgBold, LEN(one))) \ 2, y + fkU&(22), one, fkgBold, fkgcInk
+    FOR i = 0 TO 6
+        one = fkSay$(fkItem$("Sun|Mon|Tue|Wed|Thu|Fri|Sat", i + 1))
+        fkText x + fkU&(10) + i * cw + (cw - fkSpan&(one, fkgSmall, LEN(one))) \ 2, y + fkU&(52), one, fkgSmall, fkgcMuted
+    NEXT
+    start = fkWeekday&(yy, mm): days = fkDaysIn&(yy, mm): today = fkDate$(DATE$)
+    FOR d = 1 TO days
+        i = start + d - 1
+        cx = x + fkU&(10) + (i MOD 7) * cw: cy = y + fkU&(66) + (i \ 7) * (ch + fkU&(2))
+        now = fkIso$(yy, mm, d)
+        hot = live <> 0 AND fkInside&(cx, cy, cw, ch) <> 0
+        ink = fkgcInk: font = fkgBody
+        IF now = pick THEN
+            fkRound cx + (cw - ch) \ 2, cy, ch, ch, ch \ 2, fkgcAccent
+            ink = fkgcOnAccent
+        ELSEIF hot THEN
+            fkRound cx + (cw - ch) \ 2, cy, ch, ch, ch \ 2, fkMix~&(fkgcFace, fkgcInk, .08)
+        ELSEIF now = today THEN
+            fkOutline cx + (cw - ch) \ 2, cy, ch, ch, ch \ 2, fkgcAccent, 1
+        END IF
+        IF hot AND fkgPress THEN pick = now: fkCalendar& = -1
+        one = LTRIM$(STR$(d))
+        fkText cx + (cw - fkSpan&(one, font, LEN(one))) \ 2, cy + ch \ 2, one, font, ink
+    NEXT
+END FUNCTION
+
+' The popups that are not lists: a calendar (kind 3) and a palette (4).
+SUB fkSpecialPopup
+    DIM x AS LONG, y AS LONG, h AS LONG, i AS LONG, j AS LONG, inside AS LONG, s AS LONG, done AS LONG, c AS LONG, cx AS LONG, cy AS LONG
+    DIM ink AS _UNSIGNED LONG, pick AS STRING
+    s = fkgPopup: c = fkU&(22)
+    h = fkU&(266)
+    IF fkgPopKind = 4 THEN h = fkU&(16) + 8 * c
+    x = fkgPopX: y = fkgPopY
+    IF x + fkgPopW > fkgW THEN x = fkgW - fkgPopW
+    IF y + h > fkgH AND fkgPopAt - h - fkU&(3) >= 0 THEN y = fkgPopAt - h - fkU&(3)
+    IF y + h > fkgH THEN y = fkgH - h
+    IF y < 0 THEN y = 0
+    inside = (fkgMx >= x AND fkgMx < x + fkgPopW AND fkgMy >= y AND fkgMy < y + h)
+    fkUnroll y, h
+    FOR i = 1 TO 4
+        fkOutline x - i, y - i + 2, fkgPopW + 2 * i, h + 2 * i, fkU&(6) + i, _RGBA32(0, 0, 20, 30 - 6 * i), 1
+    NEXT
+    fkBox x, y, fkgPopW, h, fkU&(6), fkgcFace, fkgcLine
+    IF fkgPopKind = 3 THEN
+        pick = fkgPickText
+        i = fkCalendar&(s, x, y, fkgPopW, pick, inside AND fkgPopNew = 0, -1)
+        fkgPickText = pick
+        IF i = -1 OR fkTakeKey%(13, 0) <> 0 THEN done = -1
+    ELSE
+        FOR j = 0 TO 7
+            FOR i = 0 TO 11
+                ink = fkPalette~&(i, j)
+                cx = x + fkU&(8) + i * c: cy = y + fkU&(8) + j * c
+                fkRound cx + 1, cy + 1, c - 2, c - 2, fkU&(3), ink
+                IF ink = fkgPickInk THEN fkOutline cx, cy, c, c, fkU&(4), fkgcInk, 2
+                IF fkgMx >= cx AND fkgMx < cx + c AND fkgMy >= cy AND fkgMy < cy + c THEN
+                    fkOutline cx, cy, c, c, fkU&(4), fkgcAccent, 2
+                    IF fkgPress AND fkgPopNew = 0 THEN fkgPickInk = ink: done = -1
+                END IF
+            NEXT
+        NEXT
+        i = 0: j = 0
+        IF fkTakeKey%(19200, 0) THEN i = -1
+        IF fkTakeKey%(19712, 0) THEN i = 1
+        IF fkTakeKey%(18432, 0) THEN j = -1
+        IF fkTakeKey%(20480, 0) THEN j = 1
+        IF i <> 0 OR j <> 0 THEN fkMovePick i, j
+        IF fkTakeKey%(13, 0) THEN done = -1
+    END IF
+    IF done THEN
+        fkgPickSlot = s: fkgPick = 1: fkgPopup = 0: fkgActive = -1
+    ELSEIF fkTakeKey%(27, 0) THEN
+        fkgPopup = 0
+    ELSEIF fkgPress AND inside = 0 AND fkgPopNew = 0 THEN
+        fkgPopup = 0: fkgActive = -1
+    END IF
+    fkgPopNew = 0
+END SUB
+
+' Goes to the colour beside the chosen one in the palette.
+SUB fkMovePick (dx AS LONG, dy AS LONG)
+    DIM i AS LONG, j AS LONG, a AS LONG, b AS LONG
+    a = 0: b = 0
+    FOR j = 0 TO 7
+        FOR i = 0 TO 11
+            IF fkPalette~&(i, j) = fkgPickInk THEN a = i + dx: b = j + dy
+        NEXT
+    NEXT
+    IF a < 0 THEN a = 0
+    IF a > 11 THEN a = 11
+    IF b < 0 THEN b = 0
+    IF b > 7 THEN b = 7
+    fkgPickInk = fkPalette~&(a, b)
+END SUB
+
+' A colour of the palette: greys on top, then twelve hues from light to dark.
+FUNCTION fkPalette~& (i AS LONG, j AS LONG)
+    DIM h AS SINGLE, r AS SINGLE, g AS SINGLE, b AS SINGLE, v AS LONG, part AS SINGLE, ink AS _UNSIGNED LONG
+    IF j = 0 THEN v = (255 * i) \ 11: fkPalette~& = _RGB32(v, v, v): EXIT FUNCTION
+    h = i / 2
+    r = fkClamp#(ABS(h - 3) - 1, 0, 1)
+    g = fkClamp#(2 - ABS(h - 2), 0, 1)
+    b = fkClamp#(2 - ABS(h - 4), 0, 1)
+    ink = _RGB32(r * 225 + 15, g * 215 + 15, b * 225 + 15)
+    IF j < 4 THEN
+        part = (4 - j) * .24
+        fkPalette~& = fkMix~&(ink, _RGB32(255, 255, 255), part)
+    ELSE
+        part = (j - 4) * .22
+        fkPalette~& = fkMix~&(ink, _RGB32(0, 0, 0), part)
+    END IF
+END FUNCTION
+
+'-------------------------------------------------------------------------------
+' Charts
+'-------------------------------------------------------------------------------
+
+' The colour of a series.
+FUNCTION fkSeries~& (i AS LONG)
+    SELECT CASE (i - 1) MOD 8
+        CASE 0: fkSeries~& = fkgcAccent
+        CASE 1: fkSeries~& = fkgcGood
+        CASE 2: fkSeries~& = _RGB32(240, 146, 40)
+        CASE 3: fkSeries~& = _RGB32(176, 74, 168)
+        CASE 4: fkSeries~& = _RGB32(20, 160, 170)
+        CASE 5: fkSeries~& = _RGB32(228, 84, 84)
+        CASE 6: fkSeries~& = _RGB32(226, 190, 40)
+        CASE 7: fkSeries~& = fkgcMuted
+    END SELECT
+END FUNCTION
+
+' Draws a chart on the image that is being drawn on.
+SUB fkDrawChart (kind AS STRING, labels AS STRING, values AS STRING, w AS LONG, h AS LONG)
+    DIM series AS STRING, sn AS LONG, n AS LONG, i AS LONG, j AS LONG, p AS LONG, one AS STRING, v AS DOUBLE, low AS DOUBLE, high AS DOUBLE
+    DIM stepBy AS DOUBLE, x0 AS LONG, y0 AS LONG, pw AS LONG, ph AS LONG, x AS LONG, y AS LONG, cell AS SINGLE, bw AS LONG, top AS LONG
+    DIM lx AS LONG, last AS SINGLE, lastY AS SINGLE, yv AS SINGLE, xv AS SINGLE, zero AS LONG, ink AS _UNSIGNED LONG, every AS LONG, named AS LONG
+    DIM nam(1 TO 16) AS STRING, list(1 TO 16) AS STRING, k AS LONG
+    series = fkSwapChar$(fkSwapChar$(values, "|", CHR$(1)), ";", "|")
+    sn = fkCount&(series)
+    IF sn > 16 THEN sn = 16
+    FOR i = 1 TO sn
+        one = fkSwapChar$(fkItem$(series, i), CHR$(1), "|")
+        p = INSTR(one, ":")
+        IF p THEN nam(i) = LEFT$(one, p - 1): one = MID$(one, p + 1): named = -1
+        list(i) = one
+        IF fkCount&(one) > n THEN n = fkCount&(one)
+    NEXT
+    IF n = 0 THEN EXIT SUB
+    IF kind = "pie" OR kind = "ring" THEN fkDrawPie kind = "ring", labels, list(1), w, h: EXIT SUB
+    FOR i = 1 TO sn
+        FOR j = 1 TO fkCount&(list(i))
+            v = VAL(fkItem$(list(i), j))
+            IF v > high THEN high = v
+            IF v < low THEN low = v
+        NEXT
+    NEXT
+    IF high = low THEN high = low + 1
+    ' lines at round numbers, about every 45 pixels
+    stepBy = fkRoundStep#((high - low) / fkClamp#(h \ fkU&(45), 2, 8))
+    high = -INT(-high / stepBy) * stepBy: low = INT(low / stepBy) * stepBy
+    IF named THEN
+        lx = fkU&(4)
+        FOR i = 1 TO sn
+            fkRound lx, fkU&(5), fkU&(10), fkU&(10), fkU&(3), fkSeries~&(i)
+            fkText lx + fkU&(15), fkU&(10), nam(i), fkgSmall, fkgcMuted
+            lx = lx + fkU&(15) + fkSpan&(nam(i), fkgSmall, LEN(nam(i))) + fkU&(16)
+        NEXT
+        top = fkU&(22)
+    END IF
+    FOR v = low TO high + stepBy / 2 STEP stepBy
+        one = fkNumber$(v, stepBy): i = fkSpan&(one, fkgSmall, LEN(one))
+        IF i > x0 THEN x0 = i
+    NEXT
+    x0 = x0 + fkU&(10): y0 = top + fkU&(8)
+    pw = w - x0 - fkU&(6): ph = h - y0 - fkU&(24)
+    FOR v = low TO high + stepBy / 2 STEP stepBy
+        y = y0 + ph - CLNG((v - low) / (high - low) * ph)
+        one = fkNumber$(v, stepBy)
+        fkFill x0, y, pw, 1, fkMix~&(fkgcFace, fkgcLine, .6 - .4 * (ABS(v) < stepBy / 1000))
+        fkText x0 - fkU&(7) - fkSpan&(one, fkgSmall, LEN(one)), y, one, fkgSmall, fkgcMuted
+    NEXT
+    zero = y0 + ph - CLNG((fkClamp#(0, low, high) - low) / (high - low) * ph)
+    cell = pw / n
+    ' names under the axis, as many as fit
+    every = 1
+    FOR j = 1 TO n
+        one = fkItem$(labels, j)
+        DO WHILE fkSpan&(one, fkgSmall, LEN(one)) + fkU&(8) > cell * every AND every < n
+            every = every + 1
+        LOOP
+    NEXT
+    FOR j = 1 TO n STEP every
+        one = fkItem$(labels, j)
+        fkText x0 + CLNG(cell * (j - .5)) - fkSpan&(one, fkgSmall, LEN(one)) \ 2, h - fkU&(10), one, fkgSmall, fkgcMuted
+    NEXT
+    FOR i = 1 TO sn
+        ink = fkSeries~&(i)
+        IF kind = "bar" THEN
+            bw = CLNG(cell * .68 / sn) - fkU&(2)
+            IF bw < 2 THEN bw = 2
+            IF bw > fkU&(46) THEN bw = fkU&(46)
+            FOR j = 1 TO fkCount&(list(i))
+                v = VAL(fkItem$(list(i), j))
+                y = y0 + ph - CLNG((v - low) / (high - low) * ph)
+                x = x0 + CLNG(cell * (j - .5)) - (bw + fkU&(2)) * sn \ 2 + (i - 1) * (bw + fkU&(2)) + 1
+                IF y <= zero THEN
+                    fkRound x, y, bw, zero - y, fkU&(3), ink
+                    IF zero - y > fkU&(4) THEN fkFill x, zero - fkU&(4), bw, fkU&(4), ink
+                ELSE
+                    fkRound x, zero, bw, y - zero, fkU&(3), ink
+                END IF
+            NEXT
+        ELSE
+            FOR j = 1 TO fkCount&(list(i))
+                v = VAL(fkItem$(list(i), j))
+                xv = x0 + cell * (j - .5): yv = y0 + ph - (v - low) / (high - low) * ph
+                IF j > 1 AND kind = "area" THEN
+                    FOR k = CLNG(last) TO CLNG(xv) - 1
+                        y = CLNG(lastY + (yv - lastY) * (k - last) / (xv - last))
+                        IF y < zero THEN fkFill k, y, 1, zero - y, fkMix~&(ink, ink AND &HFFFFFF~&, .78)
+                        IF y > zero THEN fkFill k, zero, 1, y - zero, fkMix~&(ink, ink AND &HFFFFFF~&, .78)
+                    NEXT
+                END IF
+                IF j > 1 THEN fkStroke last, lastY, xv, yv, fkgPx / 13, ink
+                last = xv: lastY = yv
+            NEXT
+            IF n <= 24 THEN
+                FOR j = 1 TO fkCount&(list(i))
+                    v = VAL(fkItem$(list(i), j))
+                    x = x0 + CLNG(cell * (j - .5)): y = y0 + ph - CLNG((v - low) / (high - low) * ph)
+                    fkRound x - fkU&(4), y - fkU&(4), 2 * fkU&(4) + 1, 2 * fkU&(4) + 1, fkU&(4), ink
+                    fkRound x - fkU&(2), y - fkU&(2), 2 * fkU&(2) + 1, 2 * fkU&(2) + 1, fkU&(2), fkgcFace
+                NEXT
+            END IF
+        END IF
+    NEXT
+END SUB
+
+' A step of 1, 2 or 5 and zeros that is at least v.
+FUNCTION fkRoundStep# (v AS DOUBLE)
+    DIM p AS DOUBLE
+    p = 1
+    DO WHILE p * 10 <= v: p = p * 10: LOOP
+    DO WHILE p > v: p = p / 10: LOOP
+    fkRoundStep# = p * 10
+    IF v <= p * 5 THEN fkRoundStep# = p * 5
+    IF v <= p * 2 THEN fkRoundStep# = p * 2
+    IF v <= p THEN fkRoundStep# = p
+END FUNCTION
+
+' A pie, or a ring, with the names and the shares beside it.
+SUB fkDrawPie (ring AS LONG, labels AS STRING, list AS STRING, w AS LONG, h AS LONG)
+    DIM n AS LONG, i AS LONG, total AS DOUBLE, r AS SINGLE, hole AS SINGLE, cx AS SINGLE, cy AS SINGLE, x AS LONG, y AS LONG
+    DIM d AS SINGLE, a AS SINGLE, c AS SINGLE, k AS LONG, lx AS LONG, ly AS LONG, rh AS LONG, one AS STRING, sum AS DOUBLE
+    DIM ends(0 TO 64) AS SINGLE, ink(0 TO 64) AS _UNSIGNED LONG
+    n = fkCount&(list)
+    IF n > 64 THEN n = 64
+    FOR i = 1 TO n: total = total + ABS(VAL(fkItem$(list, i))): NEXT
+    IF total = 0 THEN EXIT SUB
+    FOR i = 1 TO n
+        sum = sum + ABS(VAL(fkItem$(list, i)))
+        ends(i) = sum / total * 6.2831853: ink(i) = fkSeries~&(i)
+    NEXT
+    r = h / 2 - fkU&(6)
+    ' the names need room too
+    FOR i = 1 TO n
+        k = fkSpan&(fkItem$(labels, i), fkgBody, LEN(fkItem$(labels, i)))
+        IF k > lx THEN lx = k
+    NEXT
+    IF r > (w - lx - fkU&(102)) / 2 THEN r = (w - lx - fkU&(102)) / 2
+    IF r < h / 4 THEN r = h / 4
+    IF ring THEN hole = r * .6
+    cx = r + fkU&(10): cy = h / 2
+    FOR y = INT(cy - r - 1) TO INT(cy + r + 1)
+        FOR x = INT(cx - r - 1) TO INT(cx + r + 1)
+            d = SQR((x - cx) * (x - cx) + (y - cy) * (y - cy))
+            c = r + .5 - d
+            IF c > 1 THEN c = 1
+            IF ring THEN IF d - hole + .5 < c THEN c = d - hole + .5
+            IF c > 0 THEN
+                ' the angle from the top, clockwise
+                a = _ATAN2(x - cx, cy - y)
+                IF a < 0 THEN a = a + 6.2831853
+                FOR k = 1 TO n - 1
+                    IF a < ends(k) THEN EXIT FOR
+                NEXT
+                fkDot x, y, ink(k), CLNG(c * 255)
+            END IF
+        NEXT
+    NEXT
+    FOR i = 1 TO n
+        a = ends(i)
+        IF n > 1 THEN fkStroke cx + hole * SIN(a), cy - hole * COS(a), cx + (r + 1) * SIN(a), cy - (r + 1) * COS(a), fkgPx / 20, fkgcFace
+    NEXT
+    rh = fkU&(24)
+    lx = CLNG(cx + r) + fkU&(22): ly = h \ 2 - (n - 1) * rh \ 2
+    FOR i = 1 TO n
+        fkRound lx, ly - fkU&(5), fkU&(10), fkU&(10), fkU&(3), ink(i)
+        one = LTRIM$(STR$(INT(ABS(VAL(fkItem$(list, i))) / total * 100 + .5))) + "%"
+        fkText lx + fkU&(17), ly, fkFit$(fkItem$(labels, i), fkgBody, w - lx - fkU&(62)), fkgBody, fkgcInk
+        fkText w - fkU&(6) - fkSpan&(one, fkgSmall, LEN(one)), ly, one, fkgSmall, fkgcMuted
+        ly = ly + rh
+    NEXT
+END SUB
+
+'-------------------------------------------------------------------------------
+' Text boxes with a list or a mask
+'-------------------------------------------------------------------------------
+
+' The words of list that have text in them.
+FUNCTION fkMatches$ (list AS STRING, text AS STRING)
+    DIM i AS LONG, r AS STRING, one AS STRING
+    FOR i = 1 TO fkCount&(list)
+        one = fkItem$(list, i)
+        IF text = "" OR INSTR(LCASE$(one), LCASE$(text)) > 0 THEN
+            IF r <> "" THEN r = r + "|"
+            r = r + one
+        END IF
+    NEXT
+    fkMatches$ = r
+END FUNCTION
+
+' Lays what was typed over a mask; the cursor stays behind the same character.
+SUB fkLayMask (s AS STRING, mask AS STRING)
+    DIM raw AS STRING, i AS LONG, c AS LONG, r AS STRING, m AS STRING, k AS LONG, before AS LONG, caret AS LONG, ok AS LONG
+    caret = -1
+    FOR i = 1 TO LEN(s)
+        c = ASC(s, i)
+        IF i - 1 = fkgsCaret(fkgS) THEN before = LEN(raw)
+        IF (c >= 48 AND c <= 57) OR (c >= 65 AND c <= 90) OR (c >= 97 AND c <= 122) THEN raw = raw + CHR$(c)
+    NEXT
+    IF fkgsCaret(fkgS) >= LEN(s) THEN before = LEN(raw)
+    k = 1
+    FOR i = 1 TO LEN(mask)
+        IF k > LEN(raw) THEN EXIT FOR
+        m = MID$(mask, i, 1)
+        IF m = "#" OR m = "A" THEN
+            DO WHILE k <= LEN(raw)
+                c = ASC(raw, k)
+                ok = (c >= 48 AND c <= 57)
+                IF m = "A" THEN ok = NOT ok
+                IF ok THEN EXIT DO
+                k = k + 1
+            LOOP
+            IF k > LEN(raw) THEN EXIT FOR
+            r = r + MID$(raw, k, 1)
+            IF k = before THEN caret = LEN(r)
+            k = k + 1
+        ELSE
+            r = r + m
+            ' a digit of the mask itself is not one that was typed
+            IF MID$(raw, k, 1) = m THEN k = k + 1
+        END IF
+    NEXT
+    s = r
+    IF caret < 0 THEN caret = LEN(r)
+    IF before = 0 THEN caret = 0
+    fkgsCaret(fkgS) = caret: fkgsAnchor(fkgS) = caret
+END SUB
 
 '-------------------------------------------------------------------------------
 ' Popup lists: the list of a combo box (kind 1) and a menu (kind 2)
@@ -1673,6 +3219,8 @@ END FUNCTION
 SUB fkOpenPopup (kind AS LONG, items AS STRING, x AS LONG, y AS LONG, w AS LONG, value AS LONG)
     fkgPopup = fkgS: fkgPopKind = kind: fkgPopItems = items
     fkgPopX = x: fkgPopY = y: fkgPopW = w: fkgPopValue = value
+    ' a list that only changes while typing is open already
+    IF fkgPopup = 0 OR kind <> 1 OR fkgNow - fkgPopSeen > .2 THEN fkgPopSince = fkgNow
     fkgPopHot = value: fkgPopNew = -1
     fkgPopTop = 0
     IF value > 8 THEN fkgPopTop = value - 8
@@ -1683,6 +3231,8 @@ SUB fkPopupFrame
     DIM n AS LONG, i AS LONG, rh AS LONG, rowsN AS LONG, x AS LONG, y AS LONG, yy AS LONG, h AS LONG, p AS LONG, move AS LONG, pick AS LONG
     DIM item AS STRING, keys AS STRING, pad AS LONG, inside AS LONG, ih AS LONG
     IF fkgsFrame(fkgPopup) <> fkgFrame THEN fkgPopup = 0: EXIT SUB
+    fkgPopSeen = fkgNow
+    IF fkgPopKind >= 3 THEN fkSpecialPopup: EXIT SUB
     n = fkCount&(fkgPopItems)
     rh = fkU&(30): pad = fkU&(5)
     rowsN = n
@@ -1693,6 +3243,8 @@ SUB fkPopupFrame
     NEXT
     x = fkgPopX: y = fkgPopY
     IF x + fkgPopW > fkgW THEN x = fkgW - fkgPopW
+    IF y + h > fkgH AND fkgPopKind = 2 THEN y = fkgH - h
+    IF y < 0 THEN y = 0
     IF y + h > fkgH AND fkgPopKind = 1 AND fkgPopAt - h - fkU&(3) >= 0 THEN y = fkgPopAt - h - fkU&(3)
     inside = (fkgMx >= x AND fkgMx < x + fkgPopW AND fkgMy >= y AND fkgMy < y + h)
     ' keyboard
@@ -1713,6 +3265,7 @@ SUB fkPopupFrame
     IF fkgPopTop > n - rowsN THEN fkgPopTop = n - rowsN
     IF fkgPopTop < 0 THEN fkgPopTop = 0
     IF fkgPopHot > 0 THEN IF fkTakeKey%(13, 0) THEN pick = fkgPopHot
+    fkUnroll y, h
     ' the box, with a soft shadow
     FOR i = 1 TO 4
         fkOutline x - i, y - i + 2, fkgPopW + 2 * i, h + 2 * i, fkU&(6) + i, _RGBA32(0, 0, 20, 30 - 6 * i), 1
@@ -1776,6 +3329,112 @@ END FUNCTION
 ' Dialogs
 '-------------------------------------------------------------------------------
 
+' Keeps the layout and the clipping, for a panel or a dialog, and brings them back.
+SUB fkPush
+    DIM i AS LONG
+    IF fkgKeepN >= 24 THEN EXIT SUB
+    fkgKeepN = fkgKeepN + 1
+    fkgKeep(fkgKeepN) = fkgLay
+    fkgKeepC(fkgKeepN, 1) = fkgClipX1: fkgKeepC(fkgKeepN, 2) = fkgClipY1
+    fkgKeepC(fkgKeepN, 3) = fkgClipX2: fkgKeepC(fkgKeepN, 4) = fkgClipY2
+    FOR i = 1 TO 32: fkgKeepRow(fkgKeepN, i) = fkgRowW(i): NEXT
+END SUB
+
+SUB fkPop
+    DIM i AS LONG
+    IF fkgKeepN < 1 THEN EXIT SUB
+    fkgLay = fkgKeep(fkgKeepN)
+    fkgClipX1 = fkgKeepC(fkgKeepN, 1): fkgClipY1 = fkgKeepC(fkgKeepN, 2)
+    fkgClipX2 = fkgKeepC(fkgKeepN, 3): fkgClipY2 = fkgKeepC(fkgKeepN, 4)
+    FOR i = 1 TO 32: fkgRowW(i) = fkgKeepRow(fkgKeepN, i): NEXT
+    fkgKeepN = fkgKeepN - 1
+END SUB
+
+' The column that is left beside the menu bar, tool bar and side bar.
+SUB fkDockColumn
+    ColumnAt fkgDockX + fkU&(16), fkgDock + fkU&(16), fkgW - fkgDockX - 2 * fkU&(16)
+END SUB
+
+' A dialog has frames of its own, drawn over a copy of the last whole frame. Its
+' parts: Begin once, Frame and fkFinishFrame for every frame, End once, which goes
+' back to the half-drawn frame the dialog was opened in.
+SUB fkDialogBegin (key AS STRING)
+    DIM n AS LONG
+    IF fkgOpen = 0 THEN Form "", 520, 320
+    IF fkgDlgN >= 8 THEN EXIT SUB
+    fkPush
+    n = fkgDlgN + 1: fkgDlgN = n
+    fkgdKey(n) = key: fkgdFocus(n) = fkgFocus: fkgdScope(n) = fkgScope: fkgdStarted(n) = fkgStarted
+    ' a question that is asked because the window closes is not closed by that
+    fkgdQuit(n) = fkgQuit: fkgQuit = 0
+    fkgdTurn(n) = 0: fkgdDone(n) = 0: fkgdScroll(n) = fkgScrollSlot
+    fkgScrollSlot = 0
+    fkgPopup = 0
+    ' the last whole frame, without one that still fades away over it
+    IF fkgFadeImg < -1 AND fkgClean < -1 THEN
+        fkgdBack(n) = _COPYIMAGE(fkgClean, 32)
+    ELSE
+        fkgdBack(n) = _COPYIMAGE(0, 32)
+    END IF
+    FormFade
+    fkgDialogAt = fkgNow
+    IF fkgStarted THEN fkgdWork(n) = _COPYIMAGE(fkgCanvas, 32) ELSE fkgdWork(n) = 0
+END SUB
+
+SUB fkDialogFrame
+    DIM n AS LONG
+    n = fkgDlgN
+    fkgdTurn(n) = fkgdTurn(n) + 1
+    fkStartFrame
+    fkgScope = fkgdScope(n) + fkgdKey(n) + "/"
+    ' what opened it is over
+    IF fkgdTurn(n) = 1 THEN fkgKeyN = 0: fkgPress = 0: fkgRelease = 0: fkgRight = 0: fkgActive = -1: fkgFocus = 0
+    fkTheme
+    IF fkgdStarted(n) THEN _PUTIMAGE , fkgdBack(n), fkgCanvas ELSE fkFill 0, 0, fkgW, fkgH, fkgcBack
+    fkFill 0, 0, fkgW, fkgH, _RGBA32(8, 11, 30, 120)
+END SUB
+
+SUB fkDialogEnd
+    DIM n AS LONG
+    n = fkgDlgN
+    IF n < 1 THEN EXIT SUB
+    fkStartFrame
+    fkgScope = fkgdScope(n)
+    fkgKeyN = 0: fkgPress = 0: fkgRelease = 0: fkgRight = 0: fkgWheel = 0: fkgPopup = 0
+    fkPop
+    fkgFocus = fkgdFocus(n): fkgScrollSlot = fkgdScroll(n): fkgS = 0: fkgHover = 0: fkgChanged = 0
+    ' the window behind it comes back, for another dialog that may follow at once
+    FormFade
+    _PUTIMAGE (0, 0), fkgdBack(n), 0
+    IF fkgClean < -1 THEN _FREEIMAGE fkgClean: fkgClean = 0
+    ' the widgets drawn before the dialog are still there
+    IF fkgFocus THEN fkgsFrame(fkgFocus) = fkgFrame - 1
+    IF fkgdWork(n) < -1 THEN
+        _PUTIMAGE , fkgdWork(n), fkgCanvas
+        _FREEIMAGE fkgdWork(n)
+    ELSE
+        _DEST 0
+    END IF
+    _FREEIMAGE fkgdBack(n)
+    IF fkgdQuit(n) THEN fkgQuit = -1
+    fkgDlgN = n - 1
+END SUB
+
+' Draws the box of a dialog in the middle of the window; gives where it is, and its
+' size when the window is smaller.
+SUB fkDialogBox (title AS STRING, w AS LONG, h AS LONG, x AS LONG, y AS LONG)
+    DIM i AS LONG
+    IF w > fkgW - fkU&(24) THEN w = fkgW - fkU&(24)
+    IF h > fkgH - fkU&(16) THEN h = fkgH - fkU&(16)
+    x = (fkgW - w) \ 2: y = (fkgH - h) \ 2 + CLNG(fkU&(18) * (1 - fkPart!(fkgDialogAt, .22)))
+    FOR i = 1 TO 5
+        fkOutline x - i, y - i + 2, w + 2 * i, h + 2 * i, fkU&(9) + i, _RGBA32(0, 0, 20, 34 - 6 * i), 1
+    NEXT
+    fkRound x, y, w, h, fkU&(9), fkgcFace
+    fkOutline x, y, w, h, fkU&(9), fkgcLine, 1
+    fkText x + fkU&(20), y + fkU&(30), fkFit$(title, fkgBold, w - 2 * fkU&(20) - fkU&(30)), fkgBold, fkgcInk
+END SUB
+
 ' The width of a button of a dialog.
 FUNCTION fkDialogButton& (text AS STRING)
     DIM w AS LONG
@@ -1784,78 +3443,375 @@ FUNCTION fkDialogButton& (text AS STRING)
     fkDialogButton& = w
 END FUNCTION
 
-' A window in the window with its own loop. asks = -1 shows a text box for answer.
-' Gives the number of the button, or 0.
-FUNCTION fkDialog& (title AS STRING, text AS STRING, buttons AS STRING, answer AS STRING, asks AS LONG)
-    DIM lay AS fkLayoutType, back AS LONG, work AS LONG, focus AS LONG, w AS LONG, h AS LONG, x AS LONG, y AS LONG, lh AS LONG
-    DIM result AS LONG, done AS LONG, i AS LONG, n AS LONG, bx AS LONG, bw AS LONG, one AS STRING, turn AS LONG, part AS STRING
-    DIM scope AS STRING, started AS LONG
-    IF fkgOpen = 0 THEN Form title, 520, 300
-    lay = fkgLay: focus = fkgFocus: scope = fkgScope: started = fkgStarted
-    fkgPopup = 0
-    back = _COPYIMAGE(0, 32) ' the last whole frame
-    IF started THEN work = _COPYIMAGE(fkgCanvas, 32)
-    n = fkCount&(buttons): lh = fkU&(23)
+' The buttons of a dialog, from left to right; the last one ends at right. Gives the
+' number of the one that was clicked.
+FUNCTION fkDialogButtons& (buttons AS STRING, right AS LONG, y AS LONG)
+    DIM i AS LONG, n AS LONG, bx AS LONG, bw AS LONG, one AS STRING
+    n = fkCount&(buttons)
+    bx = right + fkU&(10)
+    FOR i = 1 TO n
+        bx = bx - fkDialogButton&(fkSay$(fkItem$(buttons, i))) - fkU&(10)
+    NEXT
+    FOR i = 1 TO n
+        one = fkSay$(fkItem$(buttons, i))
+        bw = fkDialogButton&(one)
+        NextAt bx, y, bw
+        IF fkAnyButton%(one, i = 1) THEN fkDialogButtons& = i
+        IF fkgdTurn(fkgDlgN) = 1 AND i = 1 AND fkgFocus = 0 THEN SetFocus
+        bx = bx + bw + fkU&(10)
+    NEXT
+END FUNCTION
+
+' A message with buttons. asks = -1 shows a text box for answer. Gives the number of
+' the button, or 0.
+FUNCTION fkDialog& (title AS STRING, text AS STRING, buttons AS STRING, answer AS STRING, asks AS LONG, mark AS STRING)
+    DIM w AS LONG, h AS LONG, x AS LONG, y AS LONG, lh AS LONG, tx AS LONG
+    DIM result AS LONG, done AS LONG, i AS LONG, part AS STRING, ink AS _UNSIGNED LONG
+    fkDialogBegin "msg/"
+    lh = fkU&(23)
     DO
-        turn = turn + 1
-        fkStartFrame
-        fkgScope = scope + "dialog/"
-        IF turn = 1 THEN fkgKeyN = 0: fkgPress = 0: fkgRelease = 0: fkgActive = -1 ' what opened it is over
-        IF started THEN _PUTIMAGE , back, fkgCanvas ELSE fkFill 0, 0, fkgW, fkgH, fkgcBack
-        fkTheme
-        fkFill 0, 0, fkgW, fkgH, _RGBA32(8, 11, 30, 120)
+        fkDialogFrame
+        IF mark <> "" THEN tx = fkU&(46)
         w = fkU&(400)
         IF w > fkgW - fkU&(24) THEN w = fkgW - fkU&(24)
-        fkWrap text, fkgBody, w - 2 * fkU&(20)
+        fkWrap text, fkgBody, w - 2 * fkU&(20) - tx
         h = fkU&(58) + fkgLineN * lh + fkU&(18) + fkU&(34) + fkU&(18)
         IF text = "" THEN h = h - lh
         IF asks THEN h = h + fkU&(44)
-        x = (fkgW - w) \ 2: y = (fkgH - h) \ 2
-        IF y < 0 THEN y = 0
-        fkRound x, y, w, h, fkU&(9), fkgcFace
-        fkOutline x, y, w, h, fkU&(9), fkgcLine, 1
-        fkText x + fkU&(20), y + fkU&(30), fkFit$(title, fkgBold, w - 2 * fkU&(20)), fkgBold, fkgcInk
+        fkDialogBox title, w, h, x, y
+        SELECT CASE LCASE$(mark)
+            CASE "error", "delete": ink = _RGB32(214, 69, 69)
+            CASE "warning": ink = _RGB32(226, 148, 20)
+            CASE "ok": ink = fkgcGood
+            CASE ELSE: ink = fkgcAccent
+        END SELECT
+        IF mark <> "" THEN fkIcon mark, x + fkU&(20), y + fkU&(52) + fkU&(16), -1, ink
         FOR i = 1 TO fkgLineN
             part = MID$(text, fkgLineA(i), fkgLineL(i))
-            fkText x + fkU&(20), y + fkU&(52) + (i - 1) * lh + lh \ 2, part, fkgBody, fkgcInk
+            fkText x + fkU&(20) + tx, y + fkU&(52) + (i - 1) * lh + lh \ 2, part, fkgBody, fkgcInk
         NEXT
         IF asks THEN
-            NextAt x + fkU&(20), y + h - fkU&(18) - fkU&(34) - fkU&(50), w - 2 * fkU&(20)
+            NextAt x + fkU&(20) + tx, y + h - fkU&(18) - fkU&(34) - fkU&(50), w - 2 * fkU&(20) - tx
             answer = TextBox$("", answer)
-            IF turn = 1 THEN SetFocus: fkgsAnchor(fkgS) = 0: fkgsCaret(fkgS) = LEN(answer)
+            IF fkgdTurn(fkgDlgN) = 1 THEN SetFocus: fkgsAnchor(fkgS) = 0: fkgsCaret(fkgS) = LEN(answer)
             IF IsEntered% THEN result = 1: done = -1
         END IF
-                ' from left to right, the last one ends at the right edge
-        bx = x + w - fkU&(20) + fkU&(10)
-        FOR i = 1 TO n
-            bx = bx - fkDialogButton&(fkItem$(buttons, i)) - fkU&(10)
-        NEXT
-        FOR i = 1 TO n
-            one = fkItem$(buttons, i)
-            bw = fkDialogButton&(one)
-            NextAt bx, y + h - fkU&(18) - fkU&(34), bw
-            IF fkAnyButton%(one, i = 1) THEN result = i: done = -1
-            IF turn = 1 AND i = 1 AND asks = 0 THEN SetFocus
-            bx = bx + bw + fkU&(10)
-        NEXT
-IF fkTakeKey%(27, 0) THEN result = 0: done = -1
+        i = fkDialogButtons&(buttons, x + w - fkU&(20), y + h - fkU&(18) - fkU&(34))
+        IF i THEN result = i: done = -1
+        IF fkTakeKey%(27, 0) THEN result = 0: done = -1
         IF fkgQuit THEN result = 0: done = -1
         fkFinishFrame
     LOOP UNTIL done
-    ' back to the frame the dialog was opened in
-    fkStartFrame
-    fkgScope = scope
-    fkgKeyN = 0: fkgPress = 0: fkgRelease = 0: fkgWheel = 0
-    fkgLay = lay: fkgFocus = focus: fkgS = 0
-    IF focus THEN fkgsFrame(focus) = fkgFrame - 1
-    IF started THEN
-        _PUTIMAGE , work, fkgCanvas
-        _FREEIMAGE work
-    ELSE
-        _DEST 0
-    END IF
-    _FREEIMAGE back
+    fkDialogEnd
     fkDialog& = result
+END FUNCTION
+
+'-------------------------------------------------------------------------------
+' Files and folders
+'-------------------------------------------------------------------------------
+
+' The dialog of OpenBox (mode 1), SaveBox (2) and FolderBox (3).
+FUNCTION fkFileBox$ (title AS STRING, mode AS LONG, file AS STRING, patterns AS STRING, folder AS STRING)
+    DIM place AS STRING, typed AS STRING, entry AS STRING, result AS STRING, buttons AS STRING, full AS STRING
+    DIM w AS LONG, h AS LONG, x AS LONG, y AS LONG, n AS LONG, row AS LONG, i AS LONG, done AS LONG, take AS LONG, foot AS LONG
+    REDIM names(1 TO 1) AS STRING
+    place = folder
+    IF place = "" THEN place = fkgFolder
+    IF place = "" THEN place = _CWD$
+    place = fkFolder$(place)
+    IF _DIREXISTS(place) = 0 THEN place = fkFolder$(_CWD$)
+    buttons = fkItem$("Open|Save|Choose", mode) + "|Cancel"
+    entry = file: typed = place
+    fkListFolder place, patterns, mode, names(), n
+    fkDialogBegin "file/"
+    DO
+        fkDialogFrame
+        take = 0
+        w = fkU&(560): h = fkU&(430)
+        fkDialogBox title, w, h, x, y
+        ColumnAt x + fkU&(20), y + fkU&(52), w - 2 * fkU&(20)
+        RowWidths LTRIM$(STR$(fkU&(40))) + " *"
+        NextIcon "up"
+        IF Button%("") THEN place = fkParent$(place): row = 0: typed = place: fkListFolder place, patterns, mode, names(), n
+        NextId "place"
+        typed = TextBox$("", typed)
+        IF IsEntered% THEN
+            IF _DIREXISTS(fkFolder$(typed)) THEN place = fkFolder$(typed): row = 0: fkListFolder place, patterns, mode, names(), n
+            typed = place
+        END IF
+        foot = fkU&(18) + fkU&(34)
+        IF mode < 3 THEN foot = foot + fkU&(44)
+        NextHeight y + h - foot - fkU&(12) - fkgLay.y
+        NextId "files"
+        row = ListBox&(names(), n, row)
+        IF fkgdTurn(fkgDlgN) = 1 AND mode <> 2 THEN SetFocus
+        IF IsChanged% AND mode < 3 THEN IF LEFT$(names(row), 1) = CHR$(2) THEN entry = MID$(names(row), 2)
+        IF IsEntered% AND row > 0 THEN
+            IF LEFT$(names(row), 1) = CHR$(1) THEN
+                place = fkFolder$(place + MID$(names(row), 2))
+                row = 0: typed = place: fkgsScroll(fkgS) = 0
+                fkListFolder place, patterns, mode, names(), n
+            ELSE
+                take = -1
+            END IF
+        END IF
+        IF mode < 3 THEN
+            NextId "name": NextHint fkSay$("Name")
+            entry = TextBox$("", entry)
+            IF fkgdTurn(fkgDlgN) = 1 AND mode = 2 THEN SetFocus: fkgsAnchor(fkgS) = 0: fkgsCaret(fkgS) = LEN(entry)
+            IF IsEntered% THEN take = -1
+        END IF
+        i = fkDialogButtons&(buttons, x + w - fkU&(20), y + h - fkU&(18) - fkU&(34))
+        IF i = 1 THEN take = -1
+        IF i = 2 OR fkTakeKey%(27, 0) <> 0 OR fkgQuit <> 0 THEN done = -1
+        IF take THEN
+            IF mode = 3 THEN
+                full = place
+                IF row > 0 THEN full = fkFolder$(place + MID$(names(row), 2))
+                IF full <> "" THEN result = full: done = -1
+            ELSEIF entry <> "" THEN
+                full = entry
+                IF INSTR(entry, "/") = 0 AND INSTR(entry, "\") = 0 THEN full = place + entry
+                IF _DIREXISTS(full) THEN
+                    place = fkFolder$(full): typed = place: entry = "": row = 0
+                    fkListFolder place, patterns, mode, names(), n
+                ELSEIF mode = 1 THEN
+                    IF _FILEEXISTS(full) THEN result = full: done = -1
+                ELSEIF _FILEEXISTS(full) THEN
+                    IF fkDialog&(title, entry, "Replace|Cancel", full, 0, "warning") = 1 THEN result = full: done = -1
+                ELSE
+                    result = full: done = -1
+                END IF
+            END IF
+        END IF
+        fkFinishFrame
+    LOOP UNTIL done
+    fkDialogEnd
+    IF result <> "" THEN fkgFolder = place
+    fkgCancelled = (result = "")
+    fkFileBox$ = result
+END FUNCTION
+
+' A folder name with a separator at its end.
+FUNCTION fkFolder$ (file AS STRING)
+    DIM s AS STRING, sep AS STRING
+    sep = "/"
+    IF INSTR(_OS$, "WINDOWS") THEN sep = "\"
+    s = file
+    IF sep = "\" THEN s = fkSwapChar$(s, "/", "\")
+    IF s <> "" AND RIGHT$(s, 1) <> sep THEN s = s + sep
+    fkFolder$ = s
+END FUNCTION
+
+' The folder that a folder is in; "" above C:\ is the list of drives.
+FUNCTION fkParent$ (place AS STRING)
+    DIM i AS LONG
+    FOR i = LEN(place) - 1 TO 1 STEP -1
+        IF MID$(place, i, 1) = "/" OR MID$(place, i, 1) = "\" THEN fkParent$ = LEFT$(place, i): EXIT FUNCTION
+    NEXT
+    IF LEFT$(place, 1) = "/" THEN fkParent$ = "/"
+END FUNCTION
+
+' Reads a folder into names(1 TO n): CHR$(1) and the name of each folder, then CHR$(2)
+' and each file that fits. The shell lists it; the language has no function that does.
+SUB fkListFolder (place AS STRING, patterns AS STRING, mode AS LONG, names() AS STRING, n AS LONG)
+    DIM lst AS STRING, c AS STRING, b AS STRING, one AS STRING, f AS LONG, p AS LONG, q AS LONG, i AS LONG, files AS LONG, code AS LONG
+    n = 0
+    REDIM names(1 TO 64) AS STRING
+    IF place = "" THEN
+        FOR i = 65 TO 90
+            IF _DIREXISTS(CHR$(i) + ":\") THEN n = n + 1: names(n) = CHR$(1) + CHR$(i) + ":\"
+        NEXT
+        EXIT SUB
+    END IF
+    lst = _DIR$("temp") + "formkit" + HEX$(CLNG(TIMER * 100)) + ".lst"
+    IF INSTR(_OS$, "WINDOWS") THEN
+        one = CHR$(34) + place + CHR$(34): b = CHR$(34) + lst + CHR$(34)
+        c = "chcp 65001 > nul & dir /b /on /ad-h " + one + " > " + b + " 2> nul & echo :>> " + b + " & dir /b /on /a-d-h " + one + " >> " + b + " 2> nul"
+    ELSE
+        one = "'" + fkSwapChar$(place, "'", "'\''") + "'"
+        c = "(cd " + one + " && for f in *; do [ -d " + CHR$(34) + "$f" + CHR$(34) + " ] && printf '%s\n' " + CHR$(34) + "$f" + CHR$(34) + "; done; echo :; for f in *; do [ -f "
+        c = c + CHR$(34) + "$f" + CHR$(34) + " ] && printf '%s\n' " + CHR$(34) + "$f" + CHR$(34) + "; done) > '" + lst + "' 2> /dev/null"
+    END IF
+    code = _SHELLHIDE(c)
+    IF _FILEEXISTS(lst) = 0 THEN EXIT SUB
+    f = FREEFILE
+    OPEN lst FOR BINARY AS #f
+    b = SPACE$(LOF(f))
+    GET #f, 1, b
+    CLOSE #f
+    KILL lst
+    b = fkSwapChar$(b, CHR$(13), "") + CHR$(10)
+    p = 1
+    DO
+        q = INSTR(p, b, CHR$(10))
+        IF q = 0 THEN EXIT DO
+        one = MID$(b, p, q - p): p = q + 1
+        IF RTRIM$(one) = ":" THEN
+            files = -1
+            IF mode = 3 THEN EXIT DO
+        ELSEIF one <> "" THEN
+            IF files = 0 OR fkFits&(one, patterns) <> 0 THEN
+                n = n + 1
+                IF n > UBOUND(names) THEN REDIM _PRESERVE names(1 TO n * 2) AS STRING
+                names(n) = CHR$(1 - files) + one
+            END IF
+        END IF
+    LOOP
+END SUB
+
+' -1 when a file name fits one of the patterns "*.txt;*.bas".
+FUNCTION fkFits& (file AS STRING, patterns AS STRING)
+    DIM list AS STRING, i AS LONG, one AS STRING
+    list = fkSwapChar$(LCASE$(patterns), ";", "|")
+    FOR i = 1 TO fkCount&(list)
+        one = LTRIM$(RTRIM$(fkItem$(list, i)))
+        IF one = "*" OR one = "*.*" OR one = "" THEN fkFits& = -1: EXIT FUNCTION
+        IF LEFT$(one, 1) = "*" THEN one = MID$(one, 2)
+        IF RIGHT$(LCASE$(file), LEN(one)) = one THEN fkFits& = -1: EXIT FUNCTION
+    NEXT
+END FUNCTION
+
+'-------------------------------------------------------------------------------
+' Icons and words
+'-------------------------------------------------------------------------------
+
+' Draws an icon, 16 pixels wide or twice that. It is kept as an image like a text.
+SUB fkIcon (which AS STRING, x AS LONG, y AS LONG, big AS LONG, ink AS _UNSIGNED LONG)
+    DIM n AS LONG, size AS LONG, x1 AS LONG, y1 AS LONG, x2 AS LONG, y2 AS LONG, dy AS LONG, font AS LONG
+    IF which = "" THEN EXIT SUB
+    font = 1: size = fkU&(16)
+    IF big THEN font = 2: size = 2 * size
+    n = fkStrip&(CHR$(1) + LCASE$(which), font, ink)
+    dy = y - size \ 2
+    x1 = x: y1 = dy: x2 = x + size: y2 = dy + size
+    IF x1 < fkgClipX1 THEN x1 = fkgClipX1
+    IF y1 < fkgClipY1 THEN y1 = fkgClipY1
+    IF x2 > fkgClipX2 THEN x2 = fkgClipX2
+    IF y2 > fkgClipY2 THEN y2 = fkgClipY2
+    IF x1 > x2 OR y1 > y2 THEN EXIT SUB
+    _PUTIMAGE (x1, y1)-(x2, y2), fkgtImg(n), _DEST, (x1 - x, y1 - dy)-(x2 - x, y2 - dy)
+END SUB
+
+' The image of an icon, for fkStrip.
+SUB fkDrawIcon (n AS LONG)
+    DIM size AS LONG, shape AS STRING, part AS STRING, i AS LONG, p AS LONG, k AS SINGLE, half AS SINGLE, a AS SINGLE
+    DIM x AS SINGLE, y AS SINGLE, x2 AS SINGLE, y2 AS SINGLE, r AS SINGLE, have AS LONG, ink AS _UNSIGNED LONG
+    size = fkU&(16)
+    IF fkgtFont(n) = 2 THEN size = 2 * size
+    ink = fkgtInk(n)
+    fkgtW(n) = size + 1
+    fkgtImg(n) = _NEWIMAGE(size + 1, size + 1, 32)
+    fkOnImage fkgtImg(n)
+    CLS , ink AND &HFFFFFF~&
+    shape = fkShape$(MID$(fkgtText(n), 2))
+    k = size / 16: half = k * .62
+    FOR i = 1 TO fkCount&(shape)
+        part = fkItem$(shape, i) + " "
+        have = 0: p = 1
+        IF LEFT$(part, 2) = "o " THEN
+            p = 3
+            x = fkNextNumber#(part, p) * k: y = fkNextNumber#(part, p) * k: r = fkNextNumber#(part, p) * k
+            FOR have = 0 TO 23
+                a = have * .2617994
+                fkStroke x + r * COS(a), y + r * SIN(a), x + r * COS(a + .2617994), y + r * SIN(a + .2617994), half, ink
+            NEXT
+        ELSE
+            DO WHILE p < LEN(part)
+                x2 = fkNextNumber#(part, p) * k: y2 = fkNextNumber#(part, p) * k
+                IF have THEN fkStroke x, y, x2, y2, half, ink
+                x = x2: y = y2: have = -1
+            LOOP
+        END IF
+    NEXT
+    fkOffImage
+END SUB
+
+' The next number of a list with spaces; p moves on behind it.
+FUNCTION fkNextNumber# (list AS STRING, p AS LONG)
+    DIM q AS LONG
+    q = INSTR(p, list, " ")
+    IF q = 0 THEN q = LEN(list) + 1
+    fkNextNumber# = VAL(MID$(list, p, q - p))
+    p = q + 1
+END FUNCTION
+
+' Drawing goes to an image, and back to the window again.
+SUB fkOnImage (img AS LONG)
+    fkgOldDest = _DEST
+    fkgOldC1 = fkgClipX1: fkgOldC2 = fkgClipY1: fkgOldC3 = fkgClipX2: fkgOldC4 = fkgClipY2
+    _DEST img
+    fkgClipX1 = 0: fkgClipY1 = 0: fkgClipX2 = _WIDTH(img) - 1: fkgClipY2 = _HEIGHT(img) - 1
+END SUB
+
+SUB fkOffImage
+    _DEST fkgOldDest
+    fkgClipX1 = fkgOldC1: fkgClipY1 = fkgOldC2: fkgClipX2 = fkgOldC3: fkgClipY2 = fkgOldC4
+END SUB
+
+' The lines of an icon. See FormNewIcon.
+FUNCTION fkShape$ (which AS STRING)
+    DIM i AS LONG
+    FOR i = 1 TO fkgIconN
+        IF fkgIconName(i) = which THEN fkShape$ = fkgIconShape(i): EXIT FUNCTION
+    NEXT
+    SELECT CASE which
+        CASE "new", "file": fkShape$ = "4 2 9.5 2 12.5 5 12.5 14 4 14 4 2|9.5 2 9.5 5 12.5 5"
+        CASE "open", "folder": fkShape$ = "2 13 2 3.5 6 3.5 7.5 5 14 5 14 13 2 13"
+        CASE "save": fkShape$ = "2.5 2.5 11 2.5 13.5 5 13.5 13.5 2.5 13.5 2.5 2.5|5 13.5 5 9 11 9 11 13.5|5.5 2.5 5.5 5.5 10 5.5 10 2.5"
+        CASE "print": fkShape$ = "4.5 6 4.5 2 11.5 2 11.5 6|4.5 11.5 2 11.5 2 6 14 6 14 11.5 11.5 11.5|4.5 9.5 11.5 9.5 11.5 14 4.5 14 4.5 9.5"
+        CASE "cut": fkShape$ = "4.5 2 10 10|11.5 2 6 10|o 4.5 12 2|o 11.5 12 2"
+        CASE "copy": fkShape$ = "6 5.5 13.5 5.5 13.5 14 6 14 6 5.5|10 5.5 10 2 2.5 2 2.5 10.5 6 10.5"
+        CASE "paste": fkShape$ = "5 3 3 3 3 14 13 14 13 3 11 3|5.5 1.8 10.5 1.8 10.5 4.5 5.5 4.5 5.5 1.8|5.5 8 10.5 8|5.5 11 9 11"
+        CASE "undo": fkShape$ = "6 3 2.5 6.5 6 10|2.5 6.5 10 6.5 12.8 8 13.5 10 12.8 12 10 13.5 6 13.5"
+        CASE "redo": fkShape$ = "10 3 13.5 6.5 10 10|13.5 6.5 6 6.5 3.2 8 2.5 10 3.2 12 6 13.5 10 13.5"
+        CASE "find": fkShape$ = "o 7 7 4.5|10.3 10.3 14 14"
+        CASE "add": fkShape$ = "8 3 8 13|3 8 13 8"
+        CASE "remove": fkShape$ = "3 8 13 8"
+        CASE "delete": fkShape$ = "2.5 4.5 13.5 4.5|6 4.5 6 2.5 10 2.5 10 4.5|4 4.5 4.7 13.8 11.3 13.8 12 4.5|6.8 7 6.8 11.3|9.2 7 9.2 11.3"
+        CASE "edit": fkShape$ = "10.5 2.5 13.5 5.5 5.5 13.5 2.3 13.7 2.5 10.5 10.5 2.5|8.7 4.3 11.7 7.3"
+        CASE "ok": fkShape$ = "3 8.5 6.5 12 13 4.5"
+        CASE "close": fkShape$ = "4 4 12 12|12 4 4 12"
+        CASE "home": fkShape$ = "2 8 8 2.5 14 8|3.8 6.5 3.8 13.5 12.2 13.5 12.2 6.5|6.6 13.5 6.6 9.5 9.4 9.5 9.4 13.5"
+        CASE "settings": fkShape$ = "2 4.5 8 4.5|12 4.5 14 4.5|o 10 4.5 1.9|2 11.5 4 11.5|8 11.5 14 11.5|o 6 11.5 1.9"
+        CASE "user": fkShape$ = "o 8 5 2.7|2.8 14 3.6 11.2 5.8 9.8 10.2 9.8 12.4 11.2 13.2 14"
+        CASE "mail": fkShape$ = "2 3.5 14 3.5 14 12.5 2 12.5 2 3.5|2 4 8 9 14 4"
+        CASE "info": fkShape$ = "o 8 8 6|8 7.5 8 11|8 4.9 8 5"
+        CASE "warning": fkShape$ = "8 2 14.3 13.5 1.7 13.5 8 2|8 6.5 8 9.5|8 11.5 8 11.6"
+        CASE "question": fkShape$ = "o 8 8 6|6.2 6.5 6.4 5.4 7.4 4.8 8.6 4.8 9.6 5.5 9.6 6.6 8 8 8 9|8 11 8 11.1"
+        CASE "error": fkShape$ = "o 8 8 6|5.8 5.8 10.2 10.2|10.2 5.8 5.8 10.2"
+        CASE "left": fkShape$ = "10 3 5 8 10 13"
+        CASE "right": fkShape$ = "6 3 11 8 6 13"
+        CASE "up": fkShape$ = "3 10 8 5 13 10"
+        CASE "down": fkShape$ = "3 6 8 11 13 6"
+        CASE "play": fkShape$ = "5 3 12.5 8 5 13 5 3"
+        CASE "pause": fkShape$ = "5.5 3.5 5.5 12.5|10.5 3.5 10.5 12.5"
+        CASE "stop": fkShape$ = "4 4 12 4 12 12 4 12 4 4"
+        CASE "refresh": fkShape$ = "13 3 13 6.5 9.5 6.5|13 6.3 11 3.9 8 3 5 3.9 3.2 6.5 3 9 4.2 11.6 6.6 13 9.5 12.9 12 11.3"
+        CASE "calendar": fkShape$ = "2.5 3.5 13.5 3.5 13.5 13.5 2.5 13.5 2.5 3.5|2.5 6.8 13.5 6.8|5.2 2 5.2 4.6|10.8 2 10.8 4.6"
+        CASE "clock": fkShape$ = "o 8 8 6|8 4.5 8 8 10.5 9.5"
+        CASE "image": fkShape$ = "2 3 14 3 14 13 2 13 2 3|2 11 6 7.5 9 10 11 8.5 14 11|o 10.8 5.8 1"
+        CASE "chart": fkShape$ = "2.5 2 2.5 13.5 14 13.5|5.5 13.5 5.5 9|8.7 13.5 8.7 5|11.9 13.5 11.9 7"
+        CASE "table": fkShape$ = "2 3 14 3 14 13 2 13 2 3|2 6.3 14 6.3|6.5 3 6.5 13"
+        CASE "list": fkShape$ = "6 4 14 4|6 8 14 8|6 12 14 12|2.5 4 2.6 4|2.5 8 2.6 8|2.5 12 2.6 12"
+        CASE "star": fkShape$ = "8 1.8 9.9 6 14.4 6.4 11 9.4 12 13.9 8 11.5 4 13.9 5 9.4 1.6 6.4 6.1 6 8 1.8"
+        CASE "heart": fkShape$ = "8 13.5 2.6 8.2 2 6 2.8 3.9 4.6 3 6.6 3.4 8 5.2 9.4 3.4 11.4 3 13.2 3.9 14 6 13.4 8.2 8 13.5"
+        CASE "lock": fkShape$ = "3.5 7 12.5 7 12.5 14 3.5 14 3.5 7|5.5 7 5.5 4.5 6.2 2.9 8 2.2 9.8 2.9 10.5 4.5 10.5 7"
+        CASE "menu": fkShape$ = "2.5 4 13.5 4|2.5 8 13.5 8|2.5 12 13.5 12"
+        CASE "download": fkShape$ = "8 2 8 10|4.5 6.8 8 10.3 11.5 6.8|2.5 13.5 13.5 13.5"
+        CASE "upload": fkShape$ = "8 10.5 8 2.5|4.5 5.7 8 2.2 11.5 5.7|2.5 13.5 13.5 13.5"
+        CASE "cart": fkShape$ = "1.5 2.5 3.5 2.5 5.2 10.5 12.5 10.5 14 4.8 4 4.8|o 6 13 .9|o 11.5 13 .9"
+        CASE ELSE: fkShape$ = "o 8 8 5"
+    END SELECT
+END FUNCTION
+
+' A word of formkit's own, as FormWord wants it.
+FUNCTION fkSay$ (word AS STRING)
+    DIM i AS LONG
+    FOR i = 1 TO fkgWordN
+        IF fkgWordOf(i) = LCASE$(word) THEN fkSay$ = fkgWordShown(i): EXIT FUNCTION
+    NEXT
+    fkSay$ = word
 END FUNCTION
 
 '-------------------------------------------------------------------------------
@@ -1982,10 +3938,8 @@ FUNCTION fkShade~& (ink AS _UNSIGNED LONG)
         fkShade~& = fkMix~&(ink, fkgcBack, .55)
     ELSEIF _ALPHA32(ink) = 0 THEN
         fkShade~& = ink
-    ELSEIF fkgHover <> 0 AND fkgActive = fkgS AND fkgDown <> 0 THEN
-        fkShade~& = fkMix~&(ink, fkgtColor(3), .2)
-    ELSEIF fkgHover THEN
-        fkShade~& = fkMix~&(ink, fkgtColor(3), .08)
+    ELSEIF fkgHeat > 0 THEN
+        fkShade~& = fkMix~&(ink, fkgtColor(3), fkgHeat)
     ELSE
         fkShade~& = ink
     END IF
@@ -1993,7 +3947,10 @@ END FUNCTION
 
 ' The border of the current widget.
 FUNCTION fkEdge~&
-    IF fkgHover <> 0 AND fkgOff = 0 AND _ALPHA32(fkgcLine) > 0 THEN fkEdge~& = fkMix~&(fkgcLine, fkgtColor(3), .35) ELSE fkEdge~& = fkgcLine
+    DIM part AS SINGLE
+    part = fkgHeat * 4.4
+    IF part > .35 THEN part = .35
+    IF part > 0 AND fkgOff = 0 AND _ALPHA32(fkgcLine) > 0 THEN fkEdge~& = fkMix~&(fkgcLine, fkgtColor(3), part) ELSE fkEdge~& = fkgcLine
 END FUNCTION
 
 ' The text of the current widget.
@@ -2214,7 +4171,7 @@ SUB fkLoadFonts
         IF fkgtImg(n) < -1 THEN _FREEIMAGE fkgtImg(n)
         fkgtImg(n) = 0
     NEXT
-    fkgStripN = 0: fkgStripHint = 0: fkgWrapW = 0: fkgBody = fkgPlainFont
+    fkgStripN = 0: fkgStripHint = 0: fkgFontAge = fkgFontAge + 1: fkgWrapW = 0: fkgBody = fkgPlainFont
     FOR n = 1 TO 2
         ready(n) = fkTallFont$(fkgFontFile(n))
         IF fkgThaiFile(n) <> "" THEN readyThai(n) = fkTallFont$(fkgThaiFile(n))
@@ -2573,6 +4530,7 @@ SUB fkDrawStrip (n AS LONG)
     DIM s AS STRING, font AS LONG, p AS LONG, c AS LONG, x AS LONG, w AS LONG, img AS LONG, m AS LONG, was AS LONG
     DIM high AS LONG, shift AS LONG, after AS LONG, dy AS LONG, inThai AS LONG, thai AS LONG, length AS LONG
     s = fkgtText(n): font = fkgtFont(n)
+    IF LEFT$(s, 1) = CHR$(1) THEN fkDrawIcon n: EXIT SUB
     m = fkgfPx(font) \ 2
     w = fkSpan&(s, font, LEN(s)) + 2 * m
     IF w > 8000 THEN w = 8000

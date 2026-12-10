@@ -1,0 +1,69 @@
+waitfile formkit_windows.ready
+mousemove 30 52
+click 1
+wait 150
+mousemove 98 52
+click 1
+wait 150
+mousemove 60 145
+click 1
+wait 150
+# the wheel brings other buttons into the scroll box
+mousemove 160 118
+click 1
+wait 150
+wheel 2
+wait 200
+click 1
+wait 200
+# drag the bar too far
+mousemove 300 200
+mousedown 1
+wait 100
+mousemove 350 200
+wait 100
+mousemove 600 200
+wait 100
+mouseup 1
+wait 150
+# a window of your own with another one over it
+key f2
+wait 200
+type Ann
+wait 150
+key tab
+wait 100
+key space
+wait 200
+key enter
+wait 200
+key esc
+wait 200
+key f3
+wait 400
+key enter
+wait 300
+# the same name again: replace it?
+key f3
+wait 400
+key enter
+wait 300
+key esc
+wait 200
+key esc
+wait 300
+key f4
+wait 400
+key end
+wait 150
+key enter
+wait 300
+key f4
+wait 400
+key esc
+wait 300
+key f6
+wait 200
+key enter
+wait 400
+close

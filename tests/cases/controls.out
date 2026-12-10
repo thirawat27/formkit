@@ -1,0 +1,24 @@
+ticks 010
+ticks 011
+node 2
+node 1
+node 3
+node 0
+node 4
+grid 1 1 A1 A2 A3 B1 B2
+grid 1 2 new A2 A3 B1 B2
+grid 2 2 new two A3 B1 B2
+grid 2 2 new two A3 B1 
+day 2024-03-01
+ink FFFBBCDB
+mask (1
+mask (12
+mask (123
+mask (123) a
+mask (123) ab
+mask (123) ab-7
+fruit ap
+fruit Apricot
+popup Delete
+link
+more-1

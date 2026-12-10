@@ -35,15 +35,16 @@ DO WHILE FormOpen
         CASE "View:Dark": FormTheme "dark": FormSetColor "accent", _RGB32(77, 208, 190)
     END SELECT
 
+    total = 0
+    FOR i = 1 TO count: total = total + VAL(items(i, 3)) * VAL(items(i, 4)): NEXT
+    StatusBar LTRIM$(STR$(count)) + " products|Stock value:" + STR$(total)
+
     ColumnAt 20, 48, FormWidth - 40
     Heading "Products"
     NextHint "Find a product"
+    NextList "Rice|Sauce|Tuna|Eggs|Milk|Limes"
     NextWidth 260
     find$ = TextBox("", find$)
-    SameLine 20
-    total = 0
-    FOR i = 1 TO count: total = total + VAL(items(i, 3)) * VAL(items(i, 4)): NEXT
-    Label "Stock value:" + STR$(total)
 
     ' the rows that match, and the one that is being changed
     n = 0: row = 0
@@ -56,7 +57,7 @@ DO WHILE FormOpen
     NEXT
     top = WidgetY + WidgetHeight + 14
     ColumnAt 20, top, FormWidth - 340
-    NextHeight FormHeight - top - 20
+    NextHeight SpaceBelow
     row = TableBox("Product|Category:120|Stock:70>|Price:80>", shown(), n, row)
     IF IsChanged THEN
         FOR i = 1 TO count
@@ -68,7 +69,7 @@ DO WHILE FormOpen
         NEXT
     END IF
 
-    PanelAt "Details", FormWidth - 300, top, 280, 300
+    PanelAt "Details", FormWidth - 300, top, 280, 310
     what$ = TextBox("Product", what$)
     kind = ComboBox("Category", "Pantry|Sauces|Fresh", kind)
     RowOf 2
@@ -77,6 +78,7 @@ DO WHILE FormOpen
     SkipDown 6
     RowOf 3
     NextDisabled what$ = ""
+    NextIcon "add"
     IF PrimaryButton("Add") THEN
         IF count < MaxItems THEN count = count + 1: chosen = count: GOSUB Keep: Toast "Added " + what$
     END IF
@@ -85,7 +87,7 @@ DO WHILE FormOpen
     NextDisabled chosen = 0
     NextStyle "text:#C62828 border:#C62828"
     IF Button("Delete") THEN
-        IF AskBox("Delete", "Delete " + items(chosen, 1) + "?", "Delete|Cancel") = 1 THEN
+        IF AskBox("Delete", "Delete " + items(chosen, 1) + "?", "Delete|Cancel", "warning") = 1 THEN
             FOR i = chosen TO count - 1
                 FOR j = 1 TO 4: items(i, j) = items(i + 1, j): NEXT
             NEXT

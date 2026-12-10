@@ -1,13 +1,14 @@
 # formkit
 
-Windows with buttons, text boxes, lists, tables, menus and dialogs for
+Windows with buttons, text boxes, lists, trees, tables, charts, menus, dialogs and
+animation for
 [QBNex](https://github.com/thirawat27/QBNex), as plain BASIC statements. Written
 entirely in QBNex BASIC: one file, no native library, the same on Windows, Linux and
 macOS.
 
 [ภาษาไทย](README.th.md)
 
-![A shop form made with formkit](docs/shop.png)
+![A tour of the gallery example](docs/images/motion.gif)
 
 ```basic
 '$IMPORT:'formkit'
@@ -35,9 +36,24 @@ qbit install ./formkit        # or from a copy of this repository
 `qbit update formkit` gets a newer version. More packages:
 [qbit registry](https://github.com/thirawat27/qbit-registry).
 
+## Examples
+
+| [dashboard](examples/dashboard.bas) | [shop](examples/shop.bas) |
+|---|---|
+| ![](docs/images/dashboard.png) | ![](docs/images/shop.png) |
+| **[notepad](examples/notepad.bas)** | **[calculator](examples/calculator.bas)** |
+| ![](docs/images/notepad.png) | ![](docs/images/calculator.png) |
+
+[gallery](examples/gallery.bas) has every widget, page by page: [input](docs/images/input.png),
+[lists](docs/images/lists.png), [tables](docs/images/tables.png),
+[charts](docs/images/charts.png), [windows](docs/images/windows.png),
+[styles and icons](docs/images/custom.png).
+
 ## Widgets
 
-![Every simple widget](docs/widgets.png)
+The ones that programs use most. [docs/reference.md](docs/reference.md) has all of them, and
+[docs/from-visual-basic.md](docs/from-visual-basic.md) says what each control of Visual Basic
+is called here.
 
 | | |
 |---|---|
@@ -52,6 +68,16 @@ qbit install ./formkit        # or from a copy of this repository
 | `s$ = TextArea("Notes", s$)` | several lines |
 | `i = ListBox(items$(), count, i)` | the index of the chosen element |
 | `row = TableBox("Name\|Qty:60>", cells$(), count, row)` | `:60` is a width, `>` lines up on the right |
+| `row = GridBox("Name\|Qty", cells$(), count, row)` | a table whose cells can be changed |
+| `ticks$ = CheckListBox(items$(), count, ticks$)` | a box to tick in every row |
+| `i = TreeBox(items$(), count, i)` | a tree; spaces at the start are the level |
+| `day$ = DateBox("Date", day$)` | a calendar that opens |
+| `ink~& = ColorBox("Ink", ink~&)` | a palette that opens |
+| `ChartBox "bar", "Jan\|Feb", "12\|18"` | also `line`, `area`, `pie` and `ring` |
+| `SELECT CASE ToolBar("new:New\|save:Save")` | buttons with icons below the menu |
+| `page = SideBar("home:Home\|chart:Sales", page)` | pages down the left side |
+| `StatusBar "Ready\|Line 3"` | a line along the foot |
+| `pick$ = PopupMenu("Cut\|Copy")` | a menu for the right button, on the last widget |
 | `SELECT CASE MenuBar("File:New=Ctrl+N,-,Exit\|Help:About")` | gives `"File:New"` when chosen, or by its shortcut |
 | `Label` `Heading` `SmallText` `Paragraph` | text |
 | `PictureBox image&` · `ProgressBar .4` · `DividerLine` | |
@@ -71,6 +97,16 @@ IF AskBox("Delete", "Delete this file?", "Delete|Cancel") = 1 THEN KILL f$
 n$ = InputBox("Name", "Who are you?")
 IF IsCancelled THEN ...
 Toast "Saved"              ' goes away by itself
+f$ = OpenBox("Open", "*.txt;*.bas")       ' also SaveBox and FolderBox
+```
+
+A window of your own, with any widgets in it:
+
+```basic
+DO WHILE DialogOpen("Settings", 360, 220)
+    who$ = TextBox("Name", who$)
+    IF PrimaryButton("OK") THEN DialogClose
+LOOP
 ```
 
 ## Where things go
@@ -81,7 +117,9 @@ Widgets go down the window one below the other.
 RowOf 3                    ' the next three share a row
 RowWidths "120 * 80"       ' a row with widths; * takes what is left
 SameLine                   ' beside the last one; give that one a NextWidth
-PanelAt "Details", 16, 60, 300, 400    ' a box; what follows goes inside it
+PanelBox "Details", 200    ' a box in the column or row, until PanelEnd
+PanelAt "Details", 16, 60, 300, 400    ' a box at a place
+ScrollBox 200              ' a part that scrolls, until ScrollEnd
 ColumnAt 340, 60, 200      ' a column without a box
 NextAt 10, 10, 120         ' one widget exactly there
 SkipDown 10
@@ -89,10 +127,22 @@ SkipDown 10
 
 For the next widget only: `NextWidth`, `NextHeight`, `NextDisabled`, `NextHint`,
 `NextTip`, `NextPassword`, `NextReadOnly`, `NextMaxLen`, `NextAlign`, `NextColor`,
-`NextStyle`, `NextId`.
+`NextStyle`, `NextIcon`, `NextMask`, `NextList`, `NextEnter`, `NextId`.
 
 Two widgets of a kind with the same label that come and go need a name of their own:
 `NextId "row" + STR$(i)`.
+
+## Animation
+
+Buttons, switches, tabs, lists, dialogs, messages and charts move by themselves.
+
+```basic
+NextAt GlideTo("menu", x), 60, 200      ' moves there whenever x changes
+NextEnter "left"                       ' the next widget comes in from the left
+FormFade                               ' the next frame comes in softly
+ProgressBar -1                         ' busy, nobody knows how long
+FormAnimate 2                          ' twice as fast; 0 turns all of it off
+```
 
 ## The window
 
@@ -135,14 +185,14 @@ mouse and the keyboard; the drawing is yours, with `FormBox`, `FormLine`, `FormT
 any BASIC drawing statement.
 
 ```basic
-FUNCTION ColorBox% (id$, ink~&)
-    ColorBox% = CustomBox(id$, 40, 40)
+FUNCTION InkButton% (id$, ink~&)
+    InkButton% = CustomBox(id$, 40, 40)
     IF IsHovered THEN edge~& = FormColor("ink") ELSE edge~& = FormColor("line")
     FormBox WidgetX, WidgetY, WidgetWidth, WidgetHeight, ink~&, 8, edge~&
 END FUNCTION
 ```
 
-![Styles and a widget of your own](docs/custom.png)
+![Styles, icons and a widget of your own](docs/images/custom.png)
 
 ## Text and fonts
 
@@ -157,7 +207,8 @@ Linux, Thai needs a Thai font such as `fonts-noto-core` or `fonts-thai-tlwg`.
 | Path | |
 |---|---|
 | `bas/formkit.bas` | the module; every public statement has its comment there |
-| `examples/` | `hello`, `shop` and `gallery` (every widget) |
+| `docs/` | the reference, the table for Visual Basic, the pictures |
+| `examples/` | `hello`, `calculator`, `notepad`, `shop`, `dashboard` and `gallery` (every widget) |
 | `tests/cases/` | programs with scripted mouse and keys, and what they must print |
 
 The tests run with the QBNex conformance runner:

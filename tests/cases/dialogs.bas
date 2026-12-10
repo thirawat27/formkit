@@ -18,7 +18,9 @@ DO WHILE FormOpen
     IF FormKey("F2") THEN _ECHO "F2"
     IF FormClosing THEN
         closes = closes + 1
-        IF closes = 1 THEN FormKeepOpen: _ECHO "kept open"
+        IF closes = 1 THEN
+            IF AskBox("Close", "Really?") <> 1 THEN FormKeepOpen: _ECHO "kept open"
+        END IF
     END IF
     frames = frames + 1
     IF frames = 3 THEN OPEN "formkit_dialogs.ready" FOR OUTPUT AS #1: CLOSE #1

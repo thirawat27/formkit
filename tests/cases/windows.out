@@ -1,0 +1,17 @@
+left 152 134 8
+right 401 134 8 252
+tool New
+tool save
+page 2
+button 1
+button 4
+split 350
+split 400
+ask 1
+dialog Ann
+save [fk_a.fkt] 0
+save []-1
+open [fk_a.fkt]-1 0
+open [] 0-1
+told
+timer

@@ -1,0 +1,109 @@
+waitfile formkit_controls.ready
+# the second job with the mouse, the third with the keyboard
+mousemove 60 58
+click 1
+wait 150
+key down
+wait 100
+key space
+wait 150
+# the tree: choose C, go up to B and close it, then down skips C
+mousemove 320 84
+click 1
+wait 150
+key left
+wait 100
+key left
+wait 100
+key down
+wait 100
+# the arrow of A closes it and chooses A
+mousemove 237 28
+click 1
+wait 100
+key down
+wait 150
+# the grid: type over a cell, Tab to the next, Enter goes down, Esc leaves it
+mousemove 50 274
+click 1
+wait 150
+type new
+wait 150
+key tab
+wait 150
+type two
+wait 150
+key enter
+wait 150
+type gone
+wait 150
+key esc
+wait 150
+key del
+wait 150
+# the column that stays as it is
+key right
+wait 100
+type no
+wait 150
+# the calendar: 29 February, then 1 March of a leap year
+mousemove 480 27
+click 1
+wait 200
+key right
+wait 100
+key right
+wait 100
+key enter
+wait 200
+mousemove 480 77
+click 1
+wait 200
+key down
+wait 100
+key enter
+wait 200
+mousemove 480 127
+click 1
+wait 100
+type 1
+wait 100
+type 2
+wait 100
+type 3
+wait 100
+type a
+wait 100
+type 9
+wait 100
+type b
+wait 100
+type 7
+wait 200
+mousemove 480 177
+click 1
+wait 100
+type ap
+wait 200
+key down
+wait 100
+key down
+wait 100
+key enter
+wait 200
+mousemove 380 246
+click 2
+wait 200
+key down
+wait 100
+key down
+wait 100
+key enter
+wait 200
+mousemove 340 292
+click 1
+wait 200
+mousemove 350 336
+click 1
+wait 200
+close
