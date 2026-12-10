@@ -1,0 +1,13 @@
+[][][] 5 []
+[Hello world][][] 5 []
+[Hello ก้าน][][] 5 []
+[Hello กาน][][] 5 []
+[Hello ก้าน][][] 5 []
+[Hello ก้า][][] 5 []
+[Hello ก้าน][][] 5 []
+entered
+[Hello ก้าน][Hel][] 5 []
+[Hello ก้าน][Hel][ass] 5 []
+[Hello ก้าน][Hel][ass] 20 []
+[Hello ก้าน][Hel][ass] 20 [>one/two]
+[Hello ก้าน][Hel][ass] 19.5 [>one/two]

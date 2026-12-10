@@ -1,0 +1,55 @@
+waitfile formkit_widgets.ready
+# clicks in one burst are all seen
+mousemove 50 25
+click 1
+click 1
+mousemove 170 25
+click 1
+mousemove 280 25
+click 1
+mousemove 20 65
+click 1
+mousemove 20 105
+click 1
+mousemove 130 145
+click 1
+wait 300
+# pressed on a button but let go elsewhere: not a click
+mousemove 50 25
+mousedown 1
+wait 100
+mousemove 300 380
+wait 100
+mouseup 1
+wait 200
+# combo box: open, choose the third
+mousemove 100 225
+click 1
+wait 200
+key down
+key down
+key enter
+wait 200
+# the middle of the slider, one step back and to the end
+mousemove 110 185
+click 1
+key left
+key end
+wait 200
+# tabs, with the arrow keys
+mousemove 20 265
+click 1
+wait 200
+key right
+wait 200
+mousemove 30 320
+click 1
+wait 200
+# the keyboard alone: from the last widget round to the first one
+key tab
+key space
+wait 200
+key tab
+key enter
+wait 300
+close

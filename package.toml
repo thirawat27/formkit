@@ -1,0 +1,11 @@
+[package]
+name = "formkit"
+version = "0.1.0"
+description = "Windows with buttons, text boxes, lists, tables, menus and dialogs, as plain BASIC statements"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/thirawat27/Formkit"
+qbnex = ">=2.3.0"
+abi = 1
+
+[modules]
+formkit = "bas/formkit.bas"

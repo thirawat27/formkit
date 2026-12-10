@@ -1,0 +1,39 @@
+waitfile formkit_lists.ready
+mousemove 50 30
+click 1
+wait 150
+key down
+wait 100
+key end
+wait 100
+key down
+wait 100
+key pgup
+wait 100
+key home
+wait 100
+key enter
+wait 200
+# three rows further down with each step of the wheel
+wheel 1
+wait 150
+click 1
+wait 700
+# a double click
+click 1
+wait 60
+click 1
+wait 200
+mousemove 250 215
+click 1
+wait 200
+mousemove 60 300
+click 1
+wait 100
+key down
+wait 200
+mousemove 60 450
+click 1
+key down
+wait 200
+close

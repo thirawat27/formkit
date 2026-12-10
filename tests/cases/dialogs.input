@@ -1,0 +1,44 @@
+waitfile formkit_dialogs.ready
+keydown lctrl
+key n
+keyup lctrl
+wait 150
+key f5
+wait 150
+key f2
+wait 150
+mousemove 25 12
+click 1
+wait 200
+key down
+key down
+key enter
+wait 200
+mousemove 50 75
+click 1
+wait 300
+key tab
+key enter
+wait 300
+click 1
+wait 300
+key esc
+wait 300
+mousemove 50 115
+click 1
+wait 300
+type Bob
+key enter
+wait 300
+click 1
+wait 300
+key esc
+wait 300
+mousemove 50 155
+click 1
+wait 300
+key enter
+wait 300
+close
+wait 300
+close

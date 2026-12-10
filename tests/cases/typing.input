@@ -1,0 +1,69 @@
+waitfile formkit_typing.ready
+mousemove 60 25
+click 1
+type Hello world
+wait 400
+# Ctrl+Left, then Shift+End and typing over it
+keydown lctrl
+key left
+keyup lctrl
+keydown lshift
+key end
+keyup lshift
+type ก้าน
+wait 400
+# Backspace takes one mark, Left jumps over the letter with its mark
+key left
+key left
+key backspace
+wait 400
+# undo twice, redo once
+keydown lctrl
+key z
+wait 400
+key z
+wait 400
+key y
+wait 400
+# copy everything into the second box, which has room for 3 characters
+key a
+key c
+keyup lctrl
+key enter
+wait 200
+key tab
+keydown lctrl
+key v
+keyup lctrl
+wait 400
+key tab
+type pass
+key home
+key delete
+wait 400
+# a number: typed, cut to its range when the box is left, stepped
+key tab
+keydown lctrl
+key a
+keyup lctrl
+type 99x
+key tab
+wait 400
+type one
+key enter
+type two
+key up
+key home
+type >
+wait 400
+keydown lshift
+key tab
+keyup lshift
+key down
+wait 400
+# nothing can be typed here
+mousemove 60 305
+click 1
+type zzz
+wait 400
+close
