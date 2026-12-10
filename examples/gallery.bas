@@ -11,12 +11,11 @@ FOR i = 1 TO 40
     stock(i, 2) = LTRIM$(STR$((i * 37) MOD 90 + 1))
     stock(i, 3) = LTRIM$(STR$((i * 53) MOD 400 + 10)) + ".00"
 NEXT
-stock(1, 1) = "ข้าวหอมมะลิ": stock(2, 1) = "น้ำปลา": stock(3, 1) = "ปี่พาทย์"
 FOR i = 1 TO 8: READ cities(i): NEXT
-DATA กรุงเทพฯ,เชียงใหม่,ขอนแก่น,ภูเก็ต,นครศรีธรรมราช,อุบลราชธานี,พิษณุโลก,ชลบุรี
+DATA Bangkok,Chiang Mai,Khon Kaen,Phuket,Songkhla,Ayutthaya,Rayong,Chonburi
 
 volume = 40: qty = 3: size = 2: city = 2: thing = 1: page = 1: news = -1
-note$ = "Type here." + CHR$(10) + "พิมพ์ภาษาไทยได้ ทั้งที่นี่และในช่องด้านบน"
+note$ = "Several lines of text." + CHR$(10) + "Undo with Ctrl+Z, copy with Ctrl+C."
 
 Form "formkit gallery", 900, 640
 FormResizable
@@ -37,13 +36,13 @@ DO WHILE FormOpen
     SELECT CASE page
         CASE 1
             PanelAt "Fields", 16, top, 424, 480
-            NextHint "ชื่อ-นามสกุล"
+            NextHint "First and last name"
             who$ = TextBox("Name", who$)
             RowOf 2
             NextPassword
             secret$ = TextBox("Password", secret$)
             qty = NumberBox("Quantity", qty, 0, 99)
-            city = ComboBox("Province", "กรุงเทพฯ|เชียงใหม่|ขอนแก่น|ภูเก็ต", city)
+            city = ComboBox("Province", "Bangkok|Chiang Mai|Khon Kaen|Phuket", city)
             NextHeight 130
             note$ = TextArea("Notes", note$)
             RowOf 3
@@ -64,9 +63,9 @@ DO WHILE FormOpen
             volume = SliderBar("Volume", volume, 0, 100)
             ProgressBar volume / 100
             DividerLine
-            Label "ที่นี่ น้ำ ผู้ใหญ่ ปี่ ป้า ฟื้น กตัญญู"
+            Label "UTF-8 text: English, ภาษาไทย"
             SmallText "Small text for the details."
-            Paragraph "A paragraph is broken into lines that fit the panel. ข้อความยาว ๆ จะตัดบรรทัดให้เองตามความกว้างของกล่อง"
+            Paragraph "A paragraph is broken into lines that fit the panel."
 
         CASE 2
             PanelAt "Stock", 16, top, 560, 480

@@ -27,10 +27,12 @@ SYSTEM
 
 ```sh
 qbit install formkit          # จากทะเบียนกลาง เมื่อขึ้นทะเบียนแล้ว
-qbit install ./Formkit        # หรือจากสำเนาของ repo นี้
+qbit install ./formkit        # หรือจากสำเนาของ repo นี้
 ```
 
 ## วิดเจ็ต
+
+![วิดเจ็ตพื้นฐานทั้งหมด](docs/widgets.png)
 
 | | |
 |---|---|

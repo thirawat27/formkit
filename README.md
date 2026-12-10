@@ -29,10 +29,12 @@ and nothing to set up.
 
 ```sh
 qbit install formkit          # from the registry, once it is listed there
-qbit install ./Formkit        # or from a copy of this repository
+qbit install ./formkit        # or from a copy of this repository
 ```
 
 ## Widgets
+
+![Every simple widget](docs/widgets.png)
 
 | | |
 |---|---|
@@ -156,7 +158,7 @@ Linux, Thai needs a Thai font such as `fonts-noto-core` or `fonts-thai-tlwg`.
 | `tests/cases/` | programs with scripted mouse and keys, and what they must print |
 
 The tests run with the QBNex conformance runner:
-`cargo run -p qbnex-conformance -- --cases <Formkit>/tests/cases`.
+`cargo run -p qbnex-conformance -- --cases <formkit>/tests/cases`.
 
 ## License
 

@@ -7,45 +7,48 @@
 
 CONST MaxItems = 200
 DIM items(1 TO MaxItems, 1 TO 4) AS STRING, shown(1 TO MaxItems, 1 TO 4) AS STRING
-count = 5
+count = 9
 FOR i = 1 TO count: READ items(i, 1), items(i, 2), items(i, 3), items(i, 4): NEXT
-DATA ข้าวหอมมะลิ 5 กก.,ของแห้ง,24,185
-DATA น้ำปลาแท้,เครื่องปรุง,60,32
-DATA ปลากระป๋อง,ของแห้ง,120,21
-DATA ผักบุ้งจีน,ของสด,18,15
-DATA ไข่ไก่ เบอร์ 2,ของสด,45,118
+DATA Jasmine rice 5 kg,Pantry,24,185
+DATA Fish sauce,Sauces,60,32
+DATA Canned tuna,Pantry,120,21
+DATA Morning glory,Fresh,18,15
+DATA Eggs (tray of 30),Fresh,45,118
+DATA Coconut milk,Pantry,72,28
+DATA Chilli paste,Sauces,33,45
+DATA Limes 1 kg,Fresh,26,60
+DATA Oyster sauce,Sauces,41,39
 
-kinds$ = "ของแห้ง|เครื่องปรุง|ของสด"
 kind = 1: price = 10
 
-Form "ร้านลุงหนวด", 860, 560
+Form "Corner Shop", 860, 520
 FormResizable
 FormSetColor "accent", _RGB32(0, 121, 107)
 FormStyle "*", "round:8"
 FormStyle "Heading", "text:accent"
 
 DO WHILE FormOpen
-    SELECT CASE MenuBar("ไฟล์:บันทึก=Ctrl+S,-,ออก|มุมมอง:สว่าง,มืด")
-        CASE "ไฟล์:บันทึก": Toast "บันทึกแล้ว"
-        CASE "ไฟล์:ออก": FormClose
-        CASE "มุมมอง:สว่าง": FormTheme "light": FormSetColor "accent", _RGB32(0, 121, 107)
-        CASE "มุมมอง:มืด": FormTheme "dark": FormSetColor "accent", _RGB32(77, 208, 190)
+    SELECT CASE MenuBar("File:Save=Ctrl+S,-,Exit|View:Light,Dark")
+        CASE "File:Save": Toast "Saved"
+        CASE "File:Exit": FormClose
+        CASE "View:Light": FormTheme "light": FormSetColor "accent", _RGB32(0, 121, 107)
+        CASE "View:Dark": FormTheme "dark": FormSetColor "accent", _RGB32(77, 208, 190)
     END SELECT
 
     ColumnAt 20, 48, FormWidth - 40
-    Heading "สินค้าในร้าน"
-    NextHint "ค้นหาชื่อสินค้า"
+    Heading "Products"
+    NextHint "Find a product"
     NextWidth 260
     find$ = TextBox("", find$)
-    SameLine
+    SameLine 20
     total = 0
     FOR i = 1 TO count: total = total + VAL(items(i, 3)) * VAL(items(i, 4)): NEXT
-    Label "มูลค่ารวม" + STR$(total) + " บาท"
+    Label "Stock value:" + STR$(total)
 
-    ' the rows that match, and which item each one is
-    n = 0
+    ' the rows that match, and the one that is being changed
+    n = 0: row = 0
     FOR i = 1 TO count
-        IF find$ = "" OR INSTR(items(i, 1), find$) > 0 THEN
+        IF find$ = "" OR INSTR(LCASE$(items(i, 1)), LCASE$(find$)) > 0 THEN
             n = n + 1
             FOR j = 1 TO 4: shown(n, j) = items(i, j): NEXT
             IF i = chosen THEN row = n
@@ -54,7 +57,7 @@ DO WHILE FormOpen
     top = WidgetY + WidgetHeight + 14
     ColumnAt 20, top, FormWidth - 340
     NextHeight FormHeight - top - 20
-    row = TableBox("สินค้า|หมวด:120|เหลือ:70>|ราคา:80>", shown(), n, row)
+    row = TableBox("Product|Category:120|Stock:70>|Price:80>", shown(), n, row)
     IF IsChanged THEN
         FOR i = 1 TO count
             IF items(i, 1) = shown(row, 1) THEN chosen = i
@@ -65,30 +68,28 @@ DO WHILE FormOpen
         NEXT
     END IF
 
-    PanelAt "รายละเอียด", FormWidth - 300, top, 280, 330
-    what$ = TextBox("ชื่อสินค้า", what$)
-    kind = ComboBox("หมวด", kinds$, kind)
+    PanelAt "Details", FormWidth - 300, top, 280, 300
+    what$ = TextBox("Product", what$)
+    kind = ComboBox("Category", "Pantry|Sauces|Fresh", kind)
     RowOf 2
-    qty = NumberBox("จำนวน", qty, 0, 9999)
-    price = NumberBox("ราคา", price, 0, 99999, .5)
+    qty = NumberBox("Stock", qty, 0, 9999)
+    price = NumberBox("Price", price, 0, 99999)
     SkipDown 6
     RowOf 3
     NextDisabled what$ = ""
-    IF PrimaryButton("เพิ่ม") THEN
-        count = count + 1: chosen = count
-        GOSUB Keep
-        Toast "เพิ่ม " + what$ + " แล้ว"
+    IF PrimaryButton("Add") THEN
+        IF count < MaxItems THEN count = count + 1: chosen = count: GOSUB Keep: Toast "Added " + what$
     END IF
     NextDisabled chosen = 0
-    IF Button("แก้ไข") THEN GOSUB Keep: Toast "แก้ไขแล้ว"
+    IF Button("Update") THEN GOSUB Keep: Toast "Updated"
     NextDisabled chosen = 0
     NextStyle "text:#C62828 border:#C62828"
-    IF Button("ลบ") THEN
-        IF AskBox("ลบสินค้า", "ลบ " + items(chosen, 1) + " ออกจากร้านไหม", "ลบ|ยกเลิก") = 1 THEN
+    IF Button("Delete") THEN
+        IF AskBox("Delete", "Delete " + items(chosen, 1) + "?", "Delete|Cancel") = 1 THEN
             FOR i = chosen TO count - 1
                 FOR j = 1 TO 4: items(i, j) = items(i + 1, j): NEXT
             NEXT
-            count = count - 1: chosen = 0: row = 0
+            count = count - 1: chosen = 0
         END IF
     END IF
 LOOP
@@ -103,8 +104,8 @@ RETURN
 
 FUNCTION KindName$ (k)
     SELECT CASE k
-        CASE 1: KindName$ = "ของแห้ง"
-        CASE 2: KindName$ = "เครื่องปรุง"
-        CASE 3: KindName$ = "ของสด"
+        CASE 1: KindName$ = "Pantry"
+        CASE 2: KindName$ = "Sauces"
+        CASE 3: KindName$ = "Fresh"
     END SELECT
 END FUNCTION
