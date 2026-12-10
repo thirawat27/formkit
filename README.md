@@ -28,7 +28,7 @@ and nothing to set up.
 ## Install
 
 ```sh
-qbit install formkit          # from the registry, once it is listed there
+qbit install formkit          # from the registry
 qbit install ./formkit        # or from a copy of this repository
 ```
 

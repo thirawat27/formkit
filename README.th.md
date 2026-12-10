@@ -26,7 +26,7 @@ SYSTEM
 ## ติดตั้ง
 
 ```sh
-qbit install formkit          # จากทะเบียนกลาง เมื่อขึ้นทะเบียนแล้ว
+qbit install formkit          # จากทะเบียนกลาง
 qbit install ./formkit        # หรือจากสำเนาของ repo นี้
 ```
 
