@@ -32,6 +32,9 @@ qbit install formkit          # from the registry, once it is listed there
 qbit install ./formkit        # or from a copy of this repository
 ```
 
+`qbit update formkit` gets a newer version. More packages:
+[qbit registry](https://github.com/thirawat27/qbit-registry).
+
 ## Widgets
 
 ![Every simple widget](docs/widgets.png)
@@ -162,5 +165,5 @@ The tests run with the QBNex conformance runner:
 
 ## License
 
-GPL-3.0-or-later, with the [QBNex Compiled Program Exception](LICENSE-EXCEPTION.txt):
-programs you compile with it are yours, under any license.
+[MIT](LICENSE): use it, change it and sell what you make with it, as long as the copyright notice
+and the license text stay with copies of formkit.

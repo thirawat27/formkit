@@ -30,6 +30,8 @@ qbit install formkit          # จากทะเบียนกลาง เ�
 qbit install ./formkit        # หรือจากสำเนาของ repo นี้
 ```
 
+`qbit update formkit` อัปเดตเป็นรุ่นใหม่ ดู package อื่นได้ที่ [ทะเบียนของ qbit](https://github.com/thirawat27/qbit-registry)
+
 ## วิดเจ็ต
 
 ![วิดเจ็ตพื้นฐานทั้งหมด](docs/widgets.png)
@@ -125,5 +127,4 @@ END FUNCTION
 
 ## สัญญาอนุญาต
 
-GPL-3.0-or-later พร้อม [ข้อยกเว้นสำหรับโปรแกรมที่คอมไพล์แล้ว](LICENSE-EXCEPTION.txt):
-โปรแกรมที่คุณคอมไพล์เป็นของคุณ จะใช้สัญญาอนุญาตแบบไหนก็ได้
+[MIT](LICENSE): ใช้ แก้ไข และขายสิ่งที่ทำจากมันได้ ขอแค่เก็บประกาศลิขสิทธิ์และข้อความใบอนุญาตไว้กับสำเนาของ formkit
