@@ -4,8 +4,11 @@ $CONSOLE
 DIM x AS DOUBLE, y AS DOUBLE, sheet AS LONG
 sheet = _NEWIMAGE(40, 10, 32)
 FormDrawOn sheet
-FormBox 0, 0, 40, 10, _RGB32(255, 0, 0)
+FormCircle 5, 5, 4, _RGB32(255, 0, 0)
 FormDrawOff
+_SOURCE sheet
+_ECHO "drawn before Form " + HEX$(POINT(5, 5)) + " " + HEX$(POINT(20, 5))
+_SOURCE 0
 Form "motion", 400, 300
 FormFont "builtin"
 goal = 10

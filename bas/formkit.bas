@@ -1221,6 +1221,10 @@ END SUB
 ' The Form drawing statements go to an image of yours instead of the window, until
 ' FormDrawOff. Draw on it once and show it with PictureBox or SpriteBox.
 SUB FormDrawOn (image AS LONG)
+    ' it may come before Form
+    IF fkgCover(1, 0, 0) = 0 THEN fkMakeCover
+    IF fkgThemeSet = 0 THEN FormTheme "light"
+    IF fkgFontSet = 0 THEN FormTextSize 16
     fkOnImage image
 END SUB
 
@@ -2062,13 +2066,23 @@ END SUB
 SUB fkNewScreen
     DIM old AS LONG
     old = fkgScreen
-    fkgScreen = _NEWIMAGE(fkgW, fkgH, 32)
+    fkgScreen = fkPage&(fkgW, fkgH)
     SCREEN fkgScreen
     _DEST 0
     IF old < -1 THEN _FREEIMAGE old
     IF fkgCanvas < -1 THEN _FREEIMAGE fkgCanvas
-    fkgCanvas = _NEWIMAGE(fkgW, fkgH, 32)
+    fkgCanvas = fkPage&(fkgW, fkgH)
 END SUB
+
+' An image that the graphics card draws where there is one (a hardware image).
+FUNCTION fkPage& (w AS LONG, h AS LONG)
+    DIM plain AS LONG
+    plain = _NEWIMAGE(w, h, 32)
+    ' QBNex 2.3.1 can give -1, which stands for no image: that one is left alone
+    IF plain = -1 THEN plain = _NEWIMAGE(w, h, 32)
+    fkPage& = _COPYIMAGE(plain, 33)
+    _FREEIMAGE plain
+END FUNCTION
 
 SUB fkFinishFrame
     DIM i AS LONG, n AS LONG, back AS LONG, w AS LONG, h AS LONG, x AS LONG, y AS LONG, show AS STRING

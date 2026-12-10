@@ -1,14 +1,13 @@
 # formkit
 
 Windows with buttons, text boxes, lists, trees, tables, charts, menus, dialogs and
-animation for
-[QBNex](https://github.com/thirawat27/QBNex), as plain BASIC statements. Written
-entirely in QBNex BASIC: one file, no native library, the same on Windows, Linux and
-macOS.
+animation for [QBNex](https://github.com/thirawat27/QBNex), as plain BASIC statements.
+Written entirely in QBNex BASIC: one file, no native library, the same on Windows, Linux
+and macOS.
 
 [ภาษาไทย](README.th.md)
 
-![A tour of the gallery example](docs/images/motion.gif)
+<p align="center"><img src="docs/images/motion.gif" width="760" alt="A tour of the gallery example"></p>
 
 ```basic
 '$IMPORT:'formkit'
@@ -38,16 +37,28 @@ qbit install ./formkit        # or from a copy of this repository
 
 ## Examples
 
-| [dashboard](examples/dashboard.bas) | [shop](examples/shop.bas) |
-|---|---|
-| ![](docs/images/dashboard.png) | ![](docs/images/shop.png) |
-| **[notepad](examples/notepad.bas)** | **[calculator](examples/calculator.bas)** |
-| ![](docs/images/notepad.png) | ![](docs/images/calculator.png) |
-
-[gallery](examples/gallery.bas) has every widget, page by page: [input](docs/images/input.png),
-[lists](docs/images/lists.png), [tables](docs/images/tables.png),
-[charts](docs/images/charts.png), [windows](docs/images/windows.png),
-[styles and icons](docs/images/custom.png).
+<table align="center">
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/dashboard.png"><img src="docs/images/dashboard.png" width="100%" alt="dashboard"></a><br><b><a href="examples/dashboard.bas">dashboard</a></b><br>Charts, a table and a dark theme</td>
+    <td width="50%" align="center"><a href="docs/images/shop.png"><img src="docs/images/shop.png" width="100%" alt="shop"></a><br><b><a href="examples/shop.bas">shop</a></b><br>Find, add, change and delete rows</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/notepad.png"><img src="docs/images/notepad.png" width="100%" alt="notepad"></a><br><b><a href="examples/notepad.bas">notepad</a></b><br>Menus, a tool bar, files and questions</td>
+    <td width="50%" align="center"><a href="docs/images/calculator.png"><img src="docs/images/calculator.png" width="100%" alt="calculator"></a><br><b><a href="examples/calculator.bas">calculator</a></b><br>Styled buttons and the keyboard</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/charts.png"><img src="docs/images/charts.png" width="100%" alt="gallery: charts"></a><br><b><a href="examples/gallery.bas">gallery: charts</a></b><br>Bars, lines, areas, pies and rings</td>
+    <td width="50%" align="center"><a href="docs/images/lists.png"><img src="docs/images/lists.png" width="100%" alt="gallery: lists"></a><br><b><a href="examples/gallery.bas">gallery: lists</a></b><br>Lists, ticks, trees and a menu</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/input.png"><img src="docs/images/input.png" width="100%" alt="gallery: input"></a><br><b><a href="examples/gallery.bas">gallery: input</a></b><br>Text, masks, dates and colours</td>
+    <td width="50%" align="center"><a href="docs/images/tables.png"><img src="docs/images/tables.png" width="100%" alt="gallery: tables"></a><br><b><a href="examples/gallery.bas">gallery: tables</a></b><br>Tables to read and to change</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/windows.png"><img src="docs/images/windows.png" width="100%" alt="gallery: windows"></a><br><b><a href="examples/gallery.bas">gallery: windows</a></b><br>Questions, files and windows of your own</td>
+    <td width="50%" align="center"><a href="docs/images/animation.png"><img src="docs/images/animation.png" width="100%" alt="gallery: animation"></a><br><b><a href="examples/gallery.bas">gallery: animation</a></b><br>Moves, sprites and busy signs</td>
+  </tr>
+</table>
 
 ## Widgets
 
@@ -144,6 +155,9 @@ ProgressBar -1                         ' busy, nobody knows how long
 FormAnimate 2                          ' twice as fast; 0 turns all of it off
 ```
 
+The graphics card draws the window, as it does for other toolkits. That needs a QBNex newer
+than 2.3.1; with an older one, or without a graphics card, the processor draws the same picture.
+
 ## The window
 
 `Form title$, width, height` · `FormResizable` · `FormWidth` · `FormHeight` ·
@@ -192,7 +206,7 @@ FUNCTION InkButton% (id$, ink~&)
 END FUNCTION
 ```
 
-![Styles, icons and a widget of your own](docs/images/custom.png)
+<p align="center"><img src="docs/images/custom.png" width="760" alt="Styles, icons and a widget of your own"></p>
 
 ## Text and fonts
 

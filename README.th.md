@@ -6,7 +6,7 @@
 
 [English](README.md)
 
-![พาชมตัวอย่าง gallery](docs/images/motion.gif)
+<p align="center"><img src="docs/images/motion.gif" width="760" alt="พาชมตัวอย่าง gallery"></p>
 
 ```basic
 '$IMPORT:'formkit'
@@ -34,15 +34,28 @@ qbit install ./formkit        # หรือจากสำเนาของ re
 
 ## ตัวอย่าง
 
-| [dashboard](examples/dashboard.bas) | [shop](examples/shop.bas) |
-|---|---|
-| ![](docs/images/dashboard.png) | ![](docs/images/shop.png) |
-| **[notepad](examples/notepad.bas)** | **[calculator](examples/calculator.bas)** |
-| ![](docs/images/notepad.png) | ![](docs/images/calculator.png) |
-
-[gallery](examples/gallery.bas) มีวิดเจ็ตครบทุกตัวแยกเป็นหน้า: [ช่องกรอก](docs/images/input.png)
-[รายการ](docs/images/lists.png) [ตาราง](docs/images/tables.png) [กราฟ](docs/images/charts.png)
-[หน้าต่าง](docs/images/windows.png) [การแต่งและไอคอน](docs/images/custom.png)
+<table align="center">
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/dashboard.png"><img src="docs/images/dashboard.png" width="100%" alt="dashboard"></a><br><b><a href="examples/dashboard.bas">dashboard</a></b><br>กราฟ ตาราง และธีมมืด</td>
+    <td width="50%" align="center"><a href="docs/images/shop.png"><img src="docs/images/shop.png" width="100%" alt="shop"></a><br><b><a href="examples/shop.bas">shop</a></b><br>ค้นหา เพิ่ม แก้ และลบรายการ</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/notepad.png"><img src="docs/images/notepad.png" width="100%" alt="notepad"></a><br><b><a href="examples/notepad.bas">notepad</a></b><br>เมนู แถบเครื่องมือ ไฟล์ และกล่องถาม</td>
+    <td width="50%" align="center"><a href="docs/images/calculator.png"><img src="docs/images/calculator.png" width="100%" alt="calculator"></a><br><b><a href="examples/calculator.bas">calculator</a></b><br>ปุ่มแต่งสีและใช้แป้นพิมพ์ได้</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/charts.png"><img src="docs/images/charts.png" width="100%" alt="gallery: กราฟ"></a><br><b><a href="examples/gallery.bas">gallery: กราฟ</a></b><br>แท่ง เส้น พื้นที่ วงกลม และวงแหวน</td>
+    <td width="50%" align="center"><a href="docs/images/lists.png"><img src="docs/images/lists.png" width="100%" alt="gallery: รายการ"></a><br><b><a href="examples/gallery.bas">gallery: รายการ</a></b><br>รายการ ช่องติ๊ก ต้นไม้ และเมนู</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/input.png"><img src="docs/images/input.png" width="100%" alt="gallery: ช่องกรอก"></a><br><b><a href="examples/gallery.bas">gallery: ช่องกรอก</a></b><br>ข้อความ รูปแบบ วันที่ และสี</td>
+    <td width="50%" align="center"><a href="docs/images/tables.png"><img src="docs/images/tables.png" width="100%" alt="gallery: ตาราง"></a><br><b><a href="examples/gallery.bas">gallery: ตาราง</a></b><br>ตารางไว้ดูและตารางที่แก้ได้</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/windows.png"><img src="docs/images/windows.png" width="100%" alt="gallery: หน้าต่าง"></a><br><b><a href="examples/gallery.bas">gallery: หน้าต่าง</a></b><br>กล่องถาม ไฟล์ และหน้าต่างย่อย</td>
+    <td width="50%" align="center"><a href="docs/images/animation.png"><img src="docs/images/animation.png" width="100%" alt="gallery: แอนิเมชัน"></a><br><b><a href="examples/gallery.bas">gallery: แอนิเมชัน</a></b><br>การเลื่อน สไปรต์ และสัญลักษณ์กำลังทำงาน</td>
+  </tr>
+</table>
 
 ## วิดเจ็ต
 
@@ -132,6 +145,9 @@ ProgressBar -1                         ' กำลังทำงาน ไม�
 FormAnimate 2                          ' เร็วขึ้นสองเท่า ถ้าเป็น 0 คือปิดทั้งหมด
 ```
 
+การ์ดจอเป็นตัววาดหน้าต่าง เหมือนชุดเครื่องมือ GUI ของภาษาอื่น ต้องใช้ QBNex ที่ใหม่กว่า 2.3.1
+ถ้าเป็นรุ่นเก่ากว่าหรือเครื่องไม่มีการ์ดจอ CPU จะวาดภาพเดียวกันแทน
+
 ## แต่งเองได้อิสระ
 
 **ทั้งโปรแกรม**
@@ -166,7 +182,7 @@ FUNCTION InkButton% (id$, ink~&)
 END FUNCTION
 ```
 
-![การแต่งและวิดเจ็ตที่สร้างเอง](docs/images/custom.png)
+<p align="center"><img src="docs/images/custom.png" width="760" alt="การแต่งและวิดเจ็ตที่สร้างเอง"></p>
 
 ## ภาษาไทย
 
