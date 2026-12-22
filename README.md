@@ -98,7 +98,13 @@ About the widget just drawn: `IsChanged`, `IsEntered` (Enter or a double click),
 `SetFocus` to give it the keyboard.
 
 Text boxes have selection, the clipboard, undo (Ctrl+Z, Ctrl+Y) and word moves. Tab,
-the arrows, Space and Enter work everywhere, so a form needs no mouse.
+the arrows, Space and Enter work in every field, button and list, so a form needs no mouse.
+Tab does not go to `MenuBar`, `ToolBar` and `SplitBar`: give what they do a shortcut, with
+`=Ctrl+N` in the menu or `FormKey`. Shortcuts work with the Thai keyboard too.
+
+`NumberBox` and `GridBox` give what is typed at once, so Ctrl+S saves it and another row or
+page does not lose it. A `GridBox` cell sets `IsChanged` when it is done, and Esc brings its
+old text back.
 
 ## Messages
 
@@ -110,6 +116,9 @@ IF IsCancelled THEN ...
 Toast "Saved"              ' goes away by itself
 f$ = OpenBox("Open", "*.txt;*.bas")       ' also SaveBox and FolderBox
 ```
+
+A pattern is a `*` and how the name ends, such as `*.txt`. A `MsgBox` text that is higher
+than the window scrolls.
 
 A window of your own, with any widgets in it:
 
@@ -141,7 +150,8 @@ For the next widget only: `NextWidth`, `NextHeight`, `NextDisabled`, `NextHint`,
 `NextStyle`, `NextIcon`, `NextMask`, `NextList`, `NextEnter`, `NextId`.
 
 Two widgets of a kind with the same label that come and go need a name of their own:
-`NextId "row" + STR$(i)`.
+`NextId "row" + STR$(i)`. So does a widget whose label changes while it is used, such as
+`TextBox("Name (" + n$ + " letters)", who$)`: the label is what it is known by.
 
 ## Animation
 

@@ -30,7 +30,7 @@ separated by `|`.
 | `FormClose` | closes it after this frame |
 | `FormClosing` | -1 in the frame in which the user wants to close it |
 | `FormKeepOpen` | it stays open after all |
-| `FormKey("Ctrl+S")` | -1 when the key was pressed and no widget used it. Names: `F1` to `F12`, `Enter`, `Esc`, `Tab`, `Space`, `Backspace`, `Del`, `Ins`, `Home`, `End`, `PgUp`, `PgDn`, `Up`, `Down`, `Left`, `Right`, or the character, after `Ctrl+`, `Shift+`, `Alt+` |
+| `FormKey("Ctrl+S")` | -1 when the key was pressed and no widget used it. Names: `F1` to `F12`, `Enter`, `Esc`, `Tab`, `Space`, `Backspace`, `Del`, `Ins`, `Home`, `End`, `PgUp`, `PgDn`, `Up`, `Down`, `Left`, `Right`, or the character, after `Ctrl+`, `Shift+`, `Alt+`. With the Thai keyboard it is the Latin letter on the same key |
 | `FormTimer(seconds, [id$])` | -1 once every so many seconds |
 | `FormTextSize px` | the size of the text, and everything with it; 16 is normal |
 | `FormFont file$, [bold$]` | a font file, or `"builtin"` for the 8x16 screen font |
@@ -70,7 +70,7 @@ Widgets go down the window one below the other.
 | `NextAlign side$` · `NextColor ink~&` | for text: `"left"`, `"center"` or `"right"` |
 | `NextStyle style$` | see [Styles](#styles) |
 | `NextEnter side$, [after]` | comes in from `"left"`, `"right"`, `"up"` or `"down"` |
-| `NextId id$` | a name, for widgets with the same label that come and go |
+| `NextId id$` | a name, for widgets with the same label that come and go, and for one whose label changes while it is used |
 
 ## Text and pictures
 
@@ -101,7 +101,7 @@ Widgets go down the window one below the other.
 |---|---|
 | `s$ = TextBox(text$, s$)` | one line |
 | `s$ = TextArea(text$, s$)` | several lines |
-| `n = NumberBox(text$, n, low, high, [step])` | a number with two buttons |
+| `n = NumberBox(text$, n, low, high, [step])` | a number with two buttons; it gives what is typed at once, always from `low` to `high` |
 | `day$ = DateBox(text$, day$)` | `"2026-12-31"` or `""` |
 | `day$ = CalendarBox(day$)` | a month that is always open |
 | `ink~& = ColorBox(text$, ink~&)` | a palette |
@@ -121,7 +121,9 @@ Widgets go down the window one below the other.
 | `HeaderClicked` | the column whose head was clicked, or 0 |
 
 In a grid, double-click a cell, press Enter or F2, or just type. Enter goes down, Tab to
-the next column, Esc leaves the cell as it was, Del empties it.
+the next column, Esc gives the cell its old text again, Del empties it. What is typed is in
+`cells$()` at once; `IsChanged` is -1 when the cell is done. A cell that the program changes
+meanwhile keeps what the program put there.
 
 ## Charts
 
@@ -161,6 +163,10 @@ column starts beside and below them.
 | `IsCancelled` | -1 when the last InputBox or file dialog was cancelled |
 | `Toast text$, [seconds]` | a message that goes away by itself |
 
+A pattern is a `*` and how the name ends: `"*.txt"`, `"*_old.bas"`. There is no `?`, and no
+`*` in the middle. A text that is higher than the window scrolls, with the wheel or with Up,
+Down, PgUp and PgDn.
+
 ## Animation
 
 Buttons, switches, tabs, lists that open, scrolling, dialogs, messages and charts move by
@@ -191,7 +197,7 @@ the keyboard.
 |---|---|
 | `FormTheme "dark"` | or `"light"` |
 | `FormSetColor name$, ink~&` · `FormColor(name$)` | a colour of the theme: `back`, `face`, `ink`, `muted`, `line`, `accent`, `good` |
-| `FormStyle kind$, style$` | all widgets of a kind, such as `"Button"`; `"*"` is every widget |
+| `FormStyle kind$, style$` | all widgets of a kind, such as `"Button"`; `"*"` is every widget. A second one changes only the parts it names |
 | `NextStyle style$` | one widget |
 
 A style is a list such as `"fill:#FF8800 text:white border:none round:17"`:

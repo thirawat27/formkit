@@ -1,0 +1,124 @@
+waitfile formkit_edits.ready
+# typed in row 1, then row 2 is chosen: row 1 has it
+mousemove 60 177
+click 1
+wait 150
+keydown lctrl
+key a
+keyup lctrl
+type 42
+wait 200
+mousemove 60 95
+click 1
+wait 200
+# Ctrl+S saves what is typed
+mousemove 60 177
+click 1
+wait 150
+keydown lctrl
+key a
+keyup lctrl
+type 7.5
+wait 200
+keydown lctrl
+key s
+keyup lctrl
+wait 200
+# Tab goes to the box of a whole number, which rounds what it is given
+key tab
+wait 200
+type 12.4
+wait 200
+keydown lctrl
+key s
+keyup lctrl
+wait 200
+# too large: the program never sees it
+keydown lctrl
+key a
+keyup lctrl
+type 500
+wait 200
+keydown lctrl
+key s
+keyup lctrl
+wait 200
+key tab
+wait 200
+# the program changes the number while it is being typed
+mousemove 60 177
+click 1
+wait 150
+type 1
+wait 150
+key f5
+wait 200
+type 8
+wait 200
+mousemove 300 440
+click 1
+wait 200
+keydown lctrl
+key s
+keyup lctrl
+wait 200
+# a number typed in a dialog that is cancelled is not there the next time
+key f3
+wait 400
+type 33
+wait 200
+key esc
+wait 400
+key f3
+wait 400
+key esc
+wait 400
+# a cell: Enter, then Esc, then another page, then new data
+mousemove 60 280
+click 1
+wait 200
+type one
+wait 200
+key enter
+wait 200
+type two
+wait 200
+keydown lctrl
+key s
+keyup lctrl
+wait 200
+key esc
+wait 200
+type three
+wait 200
+mousemove 80 25
+click 1
+wait 300
+key f5
+wait 200
+mousemove 30 25
+click 1
+wait 300
+# the program changes a cell that is being typed in
+mousemove 60 280
+click 1
+wait 700
+type x
+wait 200
+key f5
+wait 200
+key enter
+wait 700
+# a number that the program writes in another form while it is typed
+mousemove 230 340
+click 1
+wait 200
+type 12
+wait 200
+type .5
+wait 200
+type 0
+wait 200
+key enter
+wait 200
+close

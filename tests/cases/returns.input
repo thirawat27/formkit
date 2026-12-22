@@ -1,0 +1,52 @@
+waitfile formkit_returns.ready
+mousemove 60 25
+click 1
+wait 200
+type ab
+wait 1000
+# a long message; the keyboard is in the text box again after it
+key f2
+wait 400
+key pgdn
+wait 200
+key enter
+wait 400
+type cd
+wait 300
+# the inner dialog is left with EXIT FUNCTION; the outer one goes on
+key f4
+wait 400
+key f3
+wait 400
+key enter
+wait 400
+type Bob
+wait 300
+key esc
+wait 400
+key f7
+wait 400
+key enter
+wait 400
+type ef
+wait 300
+# a tick, and a click under the last row
+mousemove 60 110
+click 1
+wait 200
+mousemove 60 185
+click 1
+wait 200
+# the tree: its end, then Left to the root
+mousemove 100 227
+click 1
+wait 200
+key end
+wait 200
+key f6
+wait 200
+key left
+wait 200
+key f6
+wait 200
+close

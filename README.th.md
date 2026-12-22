@@ -92,6 +92,12 @@ Visual Basic อยู่ใน [docs/from-visual-basic.md](docs/from-visual-bas
 ถามเรื่องวิดเจ็ตที่เพิ่งวาดได้ด้วย `IsChanged`, `IsEntered` (กด Enter หรือดับเบิลคลิก), `IsHovered`,
 `HeaderClicked`, `WidgetX`, `WidgetY`, `WidgetWidth`, `WidgetHeight` และ `SetFocus` ให้มันรับคีย์บอร์ด
 
+ปุ่ม Tab ลูกศร Space และ Enter ใช้ได้กับช่องกรอก ปุ่ม และรายการทุกแบบ แต่ Tab ไม่ไปที่ `MenuBar`, `ToolBar`
+และ `SplitBar` ให้ตั้งคีย์ลัดแทน ด้วย `=Ctrl+N` ในเมนูหรือ `FormKey` คีย์ลัดใช้ได้แม้แป้นพิมพ์เป็นภาษาไทยอยู่
+
+`NumberBox` และ `GridBox` คืนค่าที่พิมพ์ทันที กด Ctrl+S แล้วจึงได้ค่าล่าสุด เปลี่ยนแถวหรือเปลี่ยนหน้าก็ไม่หาย
+ช่องของ `GridBox` ให้ `IsChanged` เมื่อแก้เสร็จ และกด Esc เพื่อกลับเป็นข้อความเดิม
+
 ## กล่องข้อความ
 
 ```basic
@@ -102,6 +108,8 @@ IF IsCancelled THEN ...
 Toast "บันทึกแล้ว"           ' หายไปเอง
 f$ = OpenBox("เปิดไฟล์", "*.txt;*.bas")   ' มี SaveBox และ FolderBox ด้วย
 ```
+
+แบบชื่อไฟล์ใช้ได้เฉพาะ `*` ตามด้วยท้ายชื่อ เช่น `*.txt` ข้อความใน `MsgBox` ที่สูงเกินหน้าต่างเลื่อนดูได้
 
 หน้าต่างย่อยของเราเอง ใส่วิดเจ็ตอะไรก็ได้:
 
@@ -132,6 +140,9 @@ NextAt 10, 10, 120         ' วางตรงจุดนี้
 คำสั่งที่มีผลกับตัวถัดไปตัวเดียว: `NextWidth`, `NextHeight`, `NextDisabled`, `NextHint`, `NextTip`,
 `NextPassword`, `NextReadOnly`, `NextMaxLen`, `NextAlign`, `NextColor`, `NextStyle`, `NextIcon`,
 `NextMask`, `NextList`, `NextEnter`, `NextId`
+
+วิดเจ็ตชนิดเดียวกันที่ชื่อซ้ำกันและมาๆ หายๆ ต้องมีชื่อเฉพาะตัว เช่น `NextId "row" + STR$(i)`
+วิดเจ็ตที่ข้อความบนชื่อช่องเปลี่ยนระหว่างใช้งานก็เช่นกัน เพราะ formkit จำวิดเจ็ตจากชื่อช่อง
 
 ## แอนิเมชัน
 

@@ -1,0 +1,47 @@
+waitfile formkit_thai.ready
+mousemove 60 25
+click 1
+wait 200
+# Ctrl+S and Ctrl+Shift+S, Alt+F: the letters on S and F of the Thai keyboard
+keydown lctrl
+key ห
+keydown lshift
+key ฆ
+keyup lshift
+keyup lctrl
+wait 200
+keydown lalt
+key ด
+keyup lalt
+wait 200
+# Ctrl+A, Ctrl+C, then twice Ctrl+V
+keydown lctrl
+key ฟ
+key แ
+key end
+key อ
+keyup lctrl
+wait 300
+# AltGr types
+keydown lctrl
+keydown lalt
+key €
+keyup lalt
+keyup lctrl
+wait 200
+type น้ำใจ
+wait 300
+# over น้ำ in one step
+key home
+key right
+wait 200
+keydown lctrl
+key a
+keyup lctrl
+type น้ำใจ
+wait 300
+key home
+key right
+key x
+wait 300
+close
