@@ -1,12 +1,12 @@
 [package]
 name = "formkit"
-version = "0.1.0"
+version = "0.1.1"
 description = "Windows with buttons, text boxes, lists, trees, tables, charts, menus, dialogs and animation, as plain BASIC statements"
 license = "MIT"
 repository = "https://github.com/thirawat27/formkit"
 homepage = "https://github.com/thirawat27/formkit"
 keywords = ["gui", "forms", "widgets", "ui"]
-qbnex = ">=2.3.0"
+qbnex = ">=2.6.2"
 abi = 1
 
 [modules]

@@ -162,6 +162,19 @@ FormAnimate 2                          ' เร็วขึ้นสองเท
 การ์ดจอเป็นตัววาดหน้าต่าง เหมือนชุดเครื่องมือ GUI ของภาษาอื่น ต้องใช้ QBNex ที่ใหม่กว่า 2.3.1
 ถ้าเป็นรุ่นเก่ากว่าหรือเครื่องไม่มีการ์ดจอ CPU จะวาดภาพเดียวกันแทน
 
+## หน้าต่าง
+
+`Form title$, width, height` · `FormResizable` · `FormWidth` · `FormHeight` ·
+`FormClose` · `FormKey("F5")` · `FormTextSize 20` · `FormFont "file.ttf"`
+
+ถ้าจะถามก่อนปิด:
+
+```basic
+IF FormClosing AND unsaved THEN
+    IF AskBox("Notes", "ปิดโดยไม่บันทึกหรือไม่", "ปิด|ยกเลิก") <> 1 THEN FormKeepOpen
+END IF
+```
+
 ## แต่งเองได้อิสระ
 
 **ทั้งโปรแกรม**
@@ -203,6 +216,18 @@ END FUNCTION
 บน Linux ต้องมีฟอนต์ไทย เช่น `fonts-noto-core` หรือ `fonts-thai-tlwg`
 
 คำอธิบายของทุกคำสั่งอยู่ใน [docs/reference.md](docs/reference.md) และตัวอย่างอยู่ใน `examples/`
+
+## โครงสร้างของ repository
+
+| ที่อยู่ | |
+|---|---|
+| `bas/formkit.bas` | ตัวโมดูล ทุกคำสั่งมีคำอธิบายอยู่ในไฟล์ |
+| `docs/` | คู่มือคำสั่ง ตารางเทียบกับ Visual Basic และภาพ |
+| `examples/` | `hello`, `calculator`, `notepad`, `shop`, `dashboard` และ `gallery` (มีวิดเจ็ตทุกตัว) |
+| `tests/cases/` | โปรแกรมที่มีสคริปต์เมาส์กับคีย์บอร์ด และผลที่ต้องพิมพ์ออกมา |
+
+รันชุดทดสอบด้วยตัวรัน conformance ของ QBNex:
+`cargo run -p qbnex-conformance -- --cases <formkit>/tests/cases`
 
 ## สัญญาอนุญาต
 
