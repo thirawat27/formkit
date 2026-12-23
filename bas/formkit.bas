@@ -74,7 +74,7 @@ DIM SHARED fkgRowW(1 TO 32) AS LONG
 ' the window
 DIM SHARED fkgOpen AS LONG, fkgStarted AS LONG, fkgShape AS STRING, fkgKind AS STRING
 DIM SHARED fkgScreen AS LONG, fkgCanvas AS LONG, fkgW AS LONG, fkgH AS LONG
-DIM SHARED fkgQuit AS LONG, fkgFrame AS LONG, fkgNow AS DOUBLE, fkgClock AS DOUBLE
+DIM SHARED fkgQuit AS LONG, fkgLeaving AS LONG, fkgFrame AS LONG, fkgNow AS DOUBLE, fkgClock AS DOUBLE
 DIM SHARED fkgBusyAt AS DOUBLE, fkgCursor AS STRING, fkgScope AS STRING
 
 ' input of this frame
@@ -178,7 +178,7 @@ SUB Form (title AS STRING, w AS LONG, h AS LONG)
     IF fkgThemeSet = 0 THEN FormTheme "light"
     IF fkgFontSet = 0 THEN FormTextSize 16
     fkgOpen = -1
-    fkgQuit = 0
+    fkgQuit = 0: fkgLeaving = 0
     fkgClock = TIMER(.001)
     fkgBusyAt = fkgNow
     fkgCursor = ""
@@ -2288,12 +2288,16 @@ SUB fkPoll
     ' Keys typed right after a click belong to what was clicked: they wait for the
     ' next frame, when no click is left. Arrows, Tab, Enter and the like are read one
     ' in a frame, so that the keys after them go where they led.
-    IF _EXIT THEN fkgQuit = -1
+    ' What was done before the window was closed comes first.
+    IF _EXIT THEN fkgLeaving = -1
     IF more THEN EXIT SUB
     ' the shift keys are followed key by key: they may be up again by now
     DO WHILE fkgKeyN < fkgMaxKeys
         k = _KEYHIT
-        IF k = 0 THEN EXIT DO
+        IF k = 0 THEN
+            IF fkgLeaving THEN fkgQuit = -1: fkgLeaving = 0
+            EXIT DO
+        END IF
         fkgBusyAt = fkgNow
         SELECT CASE ABS(k)
             CASE 100303, 100304: fkgMod = (fkgMod AND 6) OR (1 AND (k > 0))
