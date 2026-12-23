@@ -31,8 +31,8 @@ DO WHILE FormOpen
     SELECT CASE MenuBar("File:Save=Ctrl+S,-,Exit|View:Light,Dark")
         CASE "File:Save": Toast "Saved"
         CASE "File:Exit": FormClose
-        CASE "View:Light": FormTheme "light": FormSetColor "accent", _RGB32(0, 121, 107)
-        CASE "View:Dark": FormTheme "dark": FormSetColor "accent", _RGB32(77, 208, 190)
+        CASE "View:Light": FormTheme "light", _RGB32(0, 121, 107)
+        CASE "View:Dark": FormTheme "dark", _RGB32(77, 208, 190)
     END SELECT
 
     total = 0

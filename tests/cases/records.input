@@ -1,0 +1,118 @@
+waitfile formkit_records.ready
+# a name is typed, then the same box shows the one of row 2: nothing to undo there
+mousemove 180 25
+click 1
+wait 150
+type xy
+wait 300
+key f2
+wait 200
+keydown lctrl
+key z
+wait 300
+keyup lctrl
+# and back in row 1 nothing of row 2
+key f3
+wait 200
+keydown lctrl
+key z
+wait 300
+keyup lctrl
+# a number, and the undo behind a step of the arrow keys
+mousemove 100 65
+click 1
+wait 150
+key end
+type 7
+wait 300
+key up
+wait 300
+keydown lctrl
+key z
+wait 300
+keyup lctrl
+type 3
+wait 300
+key f2
+wait 200
+keydown lctrl
+key z
+wait 300
+keyup lctrl
+key f3
+wait 200
+# several lines
+mousemove 180 150
+click 1
+wait 150
+type z
+wait 300
+key f2
+wait 200
+keydown lctrl
+key z
+wait 300
+keyup lctrl
+key f3
+wait 200
+# capitals made by the program
+mousemove 100 195
+click 1
+wait 150
+type a
+wait 300
+type b
+wait 300
+keydown lctrl
+key z
+wait 300
+keyup lctrl
+# a telephone number that starts with the digits of its mask; undo and Backspace
+mousemove 100 235
+click 1
+wait 150
+type 6
+wait 300
+type 1
+wait 300
+type 6
+wait 300
+keydown lctrl
+key z
+wait 300
+keyup lctrl
+key backspace
+wait 300
+key backspace
+wait 300
+# the list of the combo box changes while it is open: Blue is chosen, then nothing
+mousemove 100 275
+click 1
+wait 400
+key down
+key down
+key f6
+wait 300
+key enter
+wait 300
+click 1
+wait 400
+key f7
+wait 300
+key down
+key enter
+wait 300
+# the second question knows nothing of the first
+key f4
+wait 400
+type xy
+wait 200
+key enter
+wait 500
+keydown lctrl
+key z
+keyup lctrl
+wait 200
+key enter
+wait 400
+close

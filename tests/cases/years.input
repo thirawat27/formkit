@@ -1,0 +1,19 @@
+waitfile formkit_years.ready
+mousemove 38 123
+click 1
+wait 400
+click 1
+wait 400
+click 1
+wait 400
+click 1
+wait 400
+# the calendar of the date box: left goes back one day, Enter takes it
+mousemove 400 27
+click 1
+wait 300
+key left
+wait 200
+key enter
+wait 300
+close

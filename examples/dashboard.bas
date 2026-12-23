@@ -18,8 +18,7 @@ page = 1: span = 1: dark = -1: goal = 80
 
 Form "Dashboard", 1040, 680
 FormResizable
-FormTheme "dark"
-FormSetColor "accent", _RGB32(110, 140, 255)
+FormTheme "dark", _RGB32(110, 140, 255)
 FormStyle "*", "round:9"
 
 DO WHILE FormOpen
@@ -96,9 +95,9 @@ PanelBox "Look", 150
     dark = SwitchBox("Dark theme", dark)
     IF dark <> was THEN
         IF dark THEN
-            FormTheme "dark": FormSetColor "accent", _RGB32(110, 140, 255)
+            FormTheme "dark", _RGB32(110, 140, 255)
         ELSE
-            FormTheme "light": FormSetColor "accent", _RGB32(66, 84, 214)
+            FormTheme "light", _RGB32(66, 84, 214)
         END IF
     END IF
     goal = SliderBar("Goal reached, in %", goal, 0, 100)

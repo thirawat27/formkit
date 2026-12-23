@@ -2,7 +2,7 @@
 OPTION _EXPLICIT
 '$IMPORT:'formkit'
 $CONSOLE
-DIM x AS LONG, y AS LONG, i AS LONG, t AS STRING, title AS STRING, b AS LONG, ink AS _UNSIGNED LONG
+DIM x AS LONG, y AS LONG, i AS LONG, t AS STRING, title AS STRING, b AS LONG, ink AS _UNSIGNED LONG, was AS STRING, white AS LONG
 Form "looks", 400, 300
 FormFont "builtin"
 FormStyle "Button", "fill:#F80 text:white border:none round:0"
@@ -27,6 +27,15 @@ DO WHILE FormOpen
     _ECHO HEX$(FormColor("back"))
     FormTheme "light"
     _ECHO STR$(FormTextWidth("12345"))
+    ' the theme and its accent in one, also from a LONG, where white is -1
+    was = HEX$(FormColor("accent"))
+    FormTheme "dark", _RGB32(77, 208, 190)
+    _ECHO HEX$(FormColor("back")) + " " + HEX$(FormColor("accent"))
+    white = _RGB32(255, 255, 255)
+    FormTheme "light", white
+    _ECHO HEX$(FormColor("back")) + " " + HEX$(FormColor("accent"))
+    FormTheme "light"
+    _ECHO "as it was" + STR$(HEX$(FormColor("accent")) = was)
     FormClose
 LOOP
 _ECHO "closed" + STR$(x)

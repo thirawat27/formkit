@@ -78,7 +78,7 @@ Visual Basic อยู่ใน [docs/from-visual-basic.md](docs/from-visual-bas
 | `row = GridBox("ชื่อ\|เหลือ", cells$(), count, row)` | ตารางที่แก้ในช่องได้ |
 | `ticks$ = CheckListBox(items$(), count, ticks$)` | รายการที่ติ๊กได้ทุกแถว |
 | `i = TreeBox(items$(), count, i)` | ต้นไม้ จำนวนช่องว่างหน้าข้อความคือระดับ |
-| `day$ = DateBox("วันที่", day$)` | เลือกวันจากปฏิทิน |
+| `day$ = DateBox("วันที่", day$)` | เลือกวันจากปฏิทิน `FormYears "BE"` แสดงปี พ.ศ. |
 | `ink~& = ColorBox("สี", ink~&)` | เลือกสีจากจานสี |
 | `ChartBox "bar", "ม.ค.\|ก.พ.", "12\|18"` | กราฟ มี `line` `area` `pie` `ring` ด้วย |
 | `SELECT CASE ToolBar("new:ใหม่\|save:บันทึก")` | แถบปุ่มมีไอคอนใต้เมนู |
@@ -122,6 +122,9 @@ LOOP
 
 เปลี่ยนคำที่ formkit แสดงเองได้ด้วย `FormWord "Cancel", "ยกเลิก"`
 
+`FormYears "BE"` ให้ `DateBox` และ `CalendarBox` แสดงปี พ.ศ. และเริ่มสัปดาห์วันจันทร์
+(ถ้าอยากเริ่มวันอาทิตย์ใช้ `FormYears "BE", "Sun"`) ส่วนค่าที่ได้ยังเป็น `"2026-12-31"` เหมือนเดิม
+
 ## จัดวาง
 
 ปกติวิดเจ็ตเรียงลงมาเอง
@@ -164,8 +167,7 @@ FormAnimate 2                          ' เร็วขึ้นสองเท
 **ทั้งโปรแกรม**
 
 ```basic
-FormTheme "dark"                          ' หรือ "light"
-FormSetColor "accent", _RGB32(0, 121, 107)
+FormTheme "dark", _RGB32(0, 121, 107)     ' หรือ "light" ไม่ใส่สีหลักก็ได้
 FormStyle "*", "round:8"                  ' ทุกวิดเจ็ต
 FormStyle "Button", "fill:#FF8800 text:white border:none round:17"
 ```

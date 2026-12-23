@@ -1,0 +1,21 @@
+Anna,Bob 10 500 one,two [][] 1
+Annaxy,Bob 10 500 one,two [][] 1
+Annaxy,Bob 107 500 one,two [][] 1
+Annaxy,Bob 108 500 one,two [][] 1
+Annaxy,Bob 10 500 one,two [][] 1
+Annaxy,Bob 103 500 one,two [][] 1
+Annaxy,Bob 103 500 onez,two [][] 1
+Annaxy,Bob 103 500 onez,two [A][] 1
+Annaxy,Bob 103 500 onez,two [AB][] 1
+Annaxy,Bob 103 500 onez,two [A][] 1
+Annaxy,Bob 103 500 onez,two [A][+66 6] 1
+Annaxy,Bob 103 500 onez,two [A][+66 61] 1
+Annaxy,Bob 103 500 onez,two [A][+66 61 6] 1
+Annaxy,Bob 103 500 onez,two [A][+66 61] 1
+Annaxy,Bob 103 500 onez,two [A][+66 6] 1
+Annaxy,Bob 103 500 onez,two [A][] 1
+chosen 2
+Annaxy,Bob 103 500 onez,two [A][] 2
+Annaxy,Bob 103 500 onez,two [A][] 0
+first xy
+second Rome

@@ -82,7 +82,7 @@ is called here.
 | `row = GridBox("Name\|Qty", cells$(), count, row)` | a table whose cells can be changed |
 | `ticks$ = CheckListBox(items$(), count, ticks$)` | a box to tick in every row |
 | `i = TreeBox(items$(), count, i)` | a tree; spaces at the start are the level |
-| `day$ = DateBox("Date", day$)` | a calendar that opens |
+| `day$ = DateBox("Date", day$)` | a calendar that opens; `FormYears "BE"` shows Buddhist years |
 | `ink~& = ColorBox("Ink", ink~&)` | a palette that opens |
 | `ChartBox "bar", "Jan\|Feb", "12\|18"` | also `line`, `area`, `pie` and `ring` |
 | `SELECT CASE ToolBar("new:New\|save:Save")` | buttons with icons below the menu |
@@ -186,8 +186,7 @@ END IF
 **The whole program.**
 
 ```basic
-FormTheme "dark"                          ' or "light"
-FormSetColor "accent", _RGB32(0, 121, 107)
+FormTheme "dark", _RGB32(0, 121, 107)     ' or "light"; the accent colour may be left out
 FormStyle "*", "round:8"                  ' every widget
 FormStyle "Button", "fill:#FF8800 text:white border:none round:17"
 ```

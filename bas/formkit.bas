@@ -121,6 +121,7 @@ DIM SHARED fkgEditSlot AS LONG, fkgEditRow AS LONG, fkgEditCol AS LONG, fkgEditT
 
 ' icons and words of the program, charts kept as images
 DIM SHARED fkgIconN AS LONG, fkgIconName(1 TO 64) AS STRING, fkgIconShape(1 TO 64) AS STRING
+DIM SHARED fkgYears AS LONG, fkgMonday AS LONG ' added to a year that is shown; -1: weeks start with Monday
 DIM SHARED fkgWordN AS LONG, fkgWordOf(1 TO 64) AS STRING, fkgWordShown(1 TO 64) AS STRING
 DIM SHARED fkgChartN AS LONG
 REDIM SHARED fkgChartKey(1 TO 12) AS STRING, fkgChartImg(1 TO 12) AS LONG, fkgChartUsed(1 TO 12) AS LONG
@@ -136,7 +137,7 @@ DIM SHARED fkgTip AS STRING, fkgTipSlot AS LONG, fkgTipAt AS DOUBLE, fkgTipSeen 
 
 ' text editing
 DIM SHARED fkgUndo(1 TO 100) AS STRING, fkgUndoPos(1 TO 100) AS LONG
-DIM SHARED fkgUndoN AS LONG, fkgUndoTop AS LONG, fkgUndoSlot AS LONG
+DIM SHARED fkgUndoN AS LONG, fkgUndoTop AS LONG, fkgUndoSlot AS LONG, fkgUndoText AS STRING, fkgUndid AS LONG
 DIM SHARED fkgNumSlot AS LONG, fkgNumText AS STRING, fkgNumWas AS DOUBLE, fkgNumGave AS DOUBLE, fkgNumNew AS LONG, fkgCaretAt AS DOUBLE
 ' texts broken into lines: fkgWrap is the last one asked for
 DIM SHARED fkgWrap AS LONG, fkgLineN AS LONG, fkgWrapText(1 TO 16) AS STRING, fkgWrapW(1 TO 16) AS LONG, fkgWrapFont(1 TO 16) AS LONG
@@ -244,8 +245,10 @@ END FUNCTION
 ' Looks
 '-------------------------------------------------------------------------------
 
-' "light" (the default) or "dark": sets all the colours of the theme.
-SUB FormTheme (name AS STRING)
+' "light" (the default) or "dark": sets all the colours of the theme. accent is another
+' colour for the main button and what is chosen:
+'   FormTheme "dark", _RGB32(77, 208, 190)
+SUB FormTheme (name AS STRING, OPTIONAL accent AS _INTEGER64 = -4294967296)
     DIM was AS _UNSIGNED LONG
     was = fkgtColor(1)
     fkgThemeSet = -1
@@ -266,6 +269,8 @@ SUB FormTheme (name AS STRING)
         fkgtColor(6) = _RGB32(30, 94, 190)
         fkgtColor(7) = _RGB32(54, 146, 38)
     END IF
+    ' no colour is that low, also not one that was kept in a LONG and is below 0
+    IF accent > -4294967296 THEN fkgtColor(6) = accent
     IF fkgtColor(1) <> was THEN FormFade
     fkTheme
 END SUB
@@ -964,6 +969,13 @@ FUNCTION ComboBox& (text AS STRING, items AS STRING, value AS LONG)
     IF now < 0 OR now > n THEN now = 0
     fy = fkgY + lab: fh = fkgHh - lab
     IF fkgPickSlot = fkgS THEN
+        ' the list may have changed since it was opened: what was chosen is looked for in it
+        IF fkgPick > 0 AND items <> fkgPopItems THEN
+            show = fkItem$(fkgPopItems, fkgPick)
+            FOR fkgPick = n TO 1 STEP -1
+                IF fkItem$(items, fkgPick) = show THEN EXIT FOR
+            NEXT
+        END IF
         IF fkgPick > 0 AND fkgPick <> now THEN now = fkgPick: fkgChanged = -1
         fkgPickSlot = 0
     END IF
@@ -1024,7 +1036,7 @@ FUNCTION DateBox$ (text AS STRING, value AS STRING)
         show = fkgCurHint: ink = fkgcMuted
     ELSE
         y = VAL(LEFT$(now, 4)): m = VAL(MID$(now, 6, 2)): d = VAL(MID$(now, 9, 2))
-        show = LTRIM$(STR$(d)) + " " + fkMonth$(m) + STR$(y)
+        show = LTRIM$(STR$(d)) + " " + fkMonth$(m) + STR$(y + fkgYears)
     END IF
     fkText fkgX + fkU&(11), fy + fh \ 2, fkFit$(show, fkgBody, fkgWw - fkU&(42)), fkgBody, ink
     fkIcon "calendar", fkgX + fkgWw - fkU&(27), fy + fh \ 2, 0, fkgcMuted
@@ -1324,6 +1336,7 @@ FUNCTION TextBox$ (text AS STRING, value AS STRING)
             now = fkItem$(fkgPopItems, fkgPick)
             fkgsCaret(fkgS) = LEN(now): fkgsAnchor(fkgS) = LEN(now)
             fkgPickSlot = 0: picked = -1
+            IF fkgUndoSlot = fkgS AND value = fkgUndoText THEN fkgUndoText = now
         END IF
         FOR i = 1 TO fkgKeyN
             IF fkgPopup = fkgS AND (fkgKey(i) = 9 OR fkgKey(i) = 13) THEN fkgPopup = 0
@@ -1331,7 +1344,7 @@ FUNCTION TextBox$ (text AS STRING, value AS STRING)
         IF fkgFocused AND fkgPopup = 0 THEN IF fkTakeKey%(20480, 0) THEN opens = -1
     END IF
     fkField now, fkgX, fkgY + lab, fkgWw, fkgHh - lab, 0
-    IF fkgCurMask <> "" AND fkgChanged <> 0 THEN fkLayMask now, fkgCurMask: fkgChanged = (now <> value)
+    IF fkgCurMask <> "" AND fkgChanged <> 0 THEN fkLayMask now, value, fkgCurMask: fkgUndoText = now: fkgChanged = (now <> value)
     IF fkgCurList <> "" THEN
         IF picked THEN
             fkgChanged = -1
@@ -1387,6 +1400,7 @@ FUNCTION NumberBox# (text AS STRING, value AS DOUBLE, low AS DOUBLE, high AS DOU
             fkgNumText = fkNumber$(now, stepBy)
             fkgsCaret(fkgS) = LEN(fkgNumText): fkgsAnchor(fkgS) = 0
             IF other THEN fkgsAnchor(fkgS) = LEN(fkgNumText)
+            IF fkgUndoSlot = fkgS AND fkgNumText <> fkgUndoText THEN fkgUndoSlot = 0
         END IF
         IF fkTakeKey%(18432, 0) THEN turn = 1
         IF fkTakeKey%(20480, 0) THEN turn = -1
@@ -1394,6 +1408,7 @@ FUNCTION NumberBox# (text AS STRING, value AS DOUBLE, low AS DOUBLE, high AS DOU
         IF turn <> 0 AND fkgCur.readOnly = 0 THEN
             now = fkClamp#(fkTyped#(fkgNumText, fkgNumWas) + turn * stepBy, low, high)
             fkgNumText = fkNumber$(now, stepBy): fkgNumWas = now
+            IF fkgUndoSlot = fkgS THEN fkgUndoText = fkgNumText
             fkgsCaret(fkgS) = LEN(fkgNumText): fkgsAnchor(fkgS) = fkgsCaret(fkgS)
         END IF
         edit = fkgNumText
@@ -1402,6 +1417,7 @@ FUNCTION NumberBox# (text AS STRING, value AS DOUBLE, low AS DOUBLE, high AS DOU
         fkgNumText = edit
         IF fkgSubmitted THEN
             fkgNumText = fkNumber$(now, stepBy): fkgNumWas = now
+            IF fkgUndoSlot = fkgS THEN fkgUndoText = fkgNumText
             fkgsCaret(fkgS) = LEN(fkgNumText): fkgsAnchor(fkgS) = 0
         END IF
         IF now <> value THEN fkgNumNew = -1
@@ -2008,6 +2024,18 @@ SUB FormNewIcon (which AS STRING, shape AS STRING)
         NEXT
     END IF
     fkgIconName(i) = LCASE$(which): fkgIconShape(i) = shape
+END SUB
+
+' The years that DateBox and CalendarBox show: FormYears "BE" is the Buddhist era of
+' Thailand (2026 is 2569), "AD" the Christian one again. firstDay is the day a week
+' starts with, "Mon" or "Sun"; without it "BE" starts with Monday and "AD" with Sunday.
+' What the two give stays as it is: "2026-12-31".
+SUB FormYears (era AS STRING, OPTIONAL firstDay AS STRING = "")
+    DIM be AS LONG, d AS STRING
+    be = (UCASE$(LTRIM$(RTRIM$(era))) = "BE")
+    d = LCASE$(LEFT$(LTRIM$(firstDay), 3))
+    fkgYears = 0: IF be THEN fkgYears = 543
+    fkgMonday = (d = "mon" OR (be <> 0 AND d <> "sun"))
 END SUB
 
 ' Another word for one that formkit itself shows: FormWord "Cancel", "Annuler".
@@ -2997,13 +3025,13 @@ FUNCTION fkCalendar& (slot AS LONG, x AS LONG, y AS LONG, w AS LONG, pick AS STR
     IF mm > 12 THEN mm = 1: yy = yy + 1
     IF yy < 1 THEN yy = 1
     fkgsScroll(slot) = yy * 12 + mm - 1
-    one = fkMonth$(mm) + STR$(yy)
+    one = fkMonth$(mm) + STR$(yy + fkgYears)
     fkText x + (w - fkSpan&(one, fkgBold, LEN(one))) \ 2, y + fkU&(22), one, fkgBold, fkgcInk
     FOR i = 0 TO 6
-        one = fkSay$(fkItem$("Sun|Mon|Tue|Wed|Thu|Fri|Sat", i + 1))
+        one = fkSay$(fkItem$("Sun|Mon|Tue|Wed|Thu|Fri|Sat|Sun", i + 1 - fkgMonday))
         fkText x + fkU&(10) + i * cw + (cw - fkSpan&(one, fkgSmall, LEN(one))) \ 2, y + fkU&(52), one, fkgSmall, fkgcMuted
     NEXT
-    start = fkWeekday&(yy, mm): days = fkDaysIn&(yy, mm): today = fkDate$(DATE$)
+    start = (fkWeekday&(yy, mm) + 7 + fkgMonday) MOD 7: days = fkDaysIn&(yy, mm): today = fkDate$(DATE$)
     FOR d = 1 TO days
         i = start + d - 1
         cx = x + fkU&(10) + (i MOD 7) * cw: cy = y + fkU&(66) + (i \ 7) * (ch + fkU&(2))
@@ -3328,14 +3356,31 @@ FUNCTION fkMatches$ (list AS STRING, text AS STRING)
     fkMatches$ = r
 END FUNCTION
 
-' Lays what was typed over a mask; the cursor stays behind the same character.
-SUB fkLayMask (s AS STRING, mask AS STRING)
+' Lays what was typed over a mask; the cursor stays behind the same character. was is the
+' text before: what is left of it knows which signs and digits are those of the mask.
+SUB fkLayMask (s AS STRING, was AS STRING, mask AS STRING)
     DIM raw AS STRING, i AS LONG, c AS LONG, r AS STRING, m AS STRING, k AS LONG, before AS LONG, caret AS LONG, ok AS LONG
+    DIM a AS LONG, b AS LONG, own AS STRING, part AS STRING
+    IF fkgUndid THEN IF fkFitsMask%(s, mask) THEN EXIT SUB
+    ' a bytes at the start and b at the end are those of was; the ones between are new
+    IF fkFitsMask%(was, mask) THEN
+        DO WHILE b < LEN(s) - fkgsCaret(fkgS) AND b < LEN(was)
+            IF ASC(s, LEN(s) - b) <> ASC(was, LEN(was) - b) THEN EXIT DO
+            b = b + 1
+        LOOP
+        DO WHILE a < fkgsCaret(fkgS) AND a < LEN(was) - b
+            IF ASC(s, a + 1) <> ASC(was, a + 1) THEN EXIT DO
+            a = a + 1
+        LOOP
+    END IF
+    part = STRING$(LEN(s) - a - b, "#")
+    IF a = 0 THEN part = fkMaskPart$(LEFT$(s, LEN(s) - b), mask)
+    own = LEFT$(mask, a) + part + MID$(mask, LEN(was) - b + 1, b)
     caret = -1
     FOR i = 1 TO LEN(s)
-        c = ASC(s, i)
+        c = ASC(s, i): m = MID$(own, i, 1)
         IF i - 1 = fkgsCaret(fkgS) THEN before = LEN(raw)
-        IF (c >= 48 AND c <= 57) OR (c >= 65 AND c <= 90) OR (c >= 97 AND c <= 122) THEN raw = raw + CHR$(c)
+        IF m = "#" OR m = "A" THEN IF fkIsPlain%(c) THEN raw = raw + CHR$(c)
     NEXT
     IF fkgsCaret(fkgS) >= LEN(s) THEN before = LEN(raw)
     k = 1
@@ -3356,8 +3401,6 @@ SUB fkLayMask (s AS STRING, mask AS STRING)
             k = k + 1
         ELSE
             r = r + m
-            ' a digit of the mask itself is not one that was typed
-            IF MID$(raw, k, 1) = m THEN k = k + 1
         END IF
     NEXT
     s = r
@@ -3365,6 +3408,63 @@ SUB fkLayMask (s AS STRING, mask AS STRING)
     IF before = 0 THEN caret = 0
     fkgsCaret(fkgS) = caret: fkgsAnchor(fkgS) = caret
 END SUB
+
+' Whether a text is laid out as a mask, as far as it goes.
+FUNCTION fkFitsMask% (s AS STRING, mask AS STRING)
+    DIM i AS LONG, c AS LONG, m AS LONG
+    IF LEN(s) > LEN(mask) THEN EXIT FUNCTION
+    FOR i = 1 TO LEN(s)
+        c = ASC(s, i): m = ASC(mask, i)
+        IF m = 35 THEN
+            IF c < 48 OR c > 57 THEN EXIT FUNCTION
+        ELSEIF m = 65 THEN
+            IF (c OR 32) < 97 OR (c OR 32) > 122 THEN EXIT FUNCTION
+        ELSEIF c <> m THEN
+            EXIT FUNCTION
+        END IF
+    NEXT
+    fkFitsMask% = -1
+END FUNCTION
+
+' For every byte of a text that was typed or pasted, "#" when it is for the mask to lay
+' out. A single digit always is; a longer text may bring what the mask begins with, as the
+' +66 of a telephone number: when it is laid out as the mask, starts with the same sign,
+' or has more digits and letters than there is room for.
+FUNCTION fkMaskPart$ (s AS STRING, mask AS STRING)
+    DIM i AS LONG, p AS LONG, c AS LONG, k AS LONG, room AS LONG, n AS LONG, signs AS LONG, m AS STRING, lead AS STRING
+    fkMaskPart$ = STRING$(LEN(s), "#")
+    IF LEN(s) < 2 THEN EXIT FUNCTION
+    FOR i = 1 TO LEN(mask)
+        m = MID$(mask, i, 1)
+        IF m = "#" OR m = "A" THEN
+            room = room + 1
+        ELSEIF fkIsPlain%(ASC(m)) THEN
+            IF room = 0 THEN lead = lead + m
+        ELSEIF i <= LEN(s) THEN
+            signs = -1
+        END IF
+    NEXT
+    IF signs THEN IF fkFitsMask%(s, mask) THEN fkMaskPart$ = LEFT$(mask, LEN(s)): EXIT FUNCTION
+    IF lead = "" THEN EXIT FUNCTION
+    FOR i = 1 TO LEN(s)
+        c = ASC(s, i)
+        IF fkIsPlain%(c) THEN
+            n = n + 1
+            IF n <= LEN(lead) THEN
+                IF c <> ASC(lead, n) THEN EXIT FUNCTION
+                p = i
+            END IF
+        END IF
+    NEXT
+    IF n < LEN(lead) THEN EXIT FUNCTION
+    k = ASC(mask)
+    IF n > room OR (ASC(s) = k AND fkIsPlain%(k) = 0) THEN fkMaskPart$ = SPACE$(p) + STRING$(LEN(s) - p, "#")
+END FUNCTION
+
+' A digit or a letter of the English alphabet.
+FUNCTION fkIsPlain% (c AS LONG)
+    fkIsPlain% = ((c >= 48 AND c <= 57) OR (c >= 65 AND c <= 90) OR (c >= 97 AND c <= 122))
+END FUNCTION
 
 '-------------------------------------------------------------------------------
 ' Popup lists: the list of a combo box (kind 1) and a menu (kind 2)
@@ -3692,7 +3792,7 @@ FUNCTION fkDialog& (title AS STRING, text AS STRING, buttons AS STRING, answer A
         IF asks THEN
             NextAt x + fkU&(20) + tx, y + h - fkU&(18) - fkU&(34) - fkU&(50), w - 2 * fkU&(20) - tx
             answer = TextBox$("", answer)
-            IF fkgdTurn(fkgDlgN) = 1 THEN SetFocus: fkgsAnchor(fkgS) = 0: fkgsCaret(fkgS) = LEN(answer)
+            IF fkgdTurn(fkgDlgN) = 1 THEN SetFocus: fkgsAnchor(fkgS) = 0: fkgsCaret(fkgS) = LEN(answer): fkgUndoSlot = 0
             IF IsEntered% THEN result = 1: done = -1
         END IF
         i = fkDialogButtons&(buttons, x + w - fkU&(20), y + h - fkU&(18) - fkU&(34))
@@ -5014,6 +5114,7 @@ END SUB
 ' Goes one step back (way = -1) or forward again (1) in the kept texts.
 SUB fkUndo (s AS STRING, way AS LONG)
     IF fkgUndoSlot <> fkgS THEN EXIT SUB
+    fkgUndid = -1
     IF way < 0 THEN
         IF fkgUndoN = 0 THEN EXIT SUB
         IF fkgUndoTop = fkgUndoN THEN fkgUndo(fkgUndoN + 1) = s: fkgUndoPos(fkgUndoN + 1) = fkgsCaret(fkgS)
@@ -5072,6 +5173,10 @@ SUB fkEditKeys (s AS STRING, lines AS LONG, w AS LONG)
     DIM i AS LONG, k AS LONG, m AS LONG, caret AS LONG, a AS LONG, b AS LONG, used AS LONG, moved AS LONG
     DIM edit AS LONG, piece AS STRING
     edit = (fkgCur.readOnly = 0)
+    ' the steps belong to the text this widget gave last: another one is that of another
+    ' row or page. A program may turn it into capitals
+    IF fkgUndoSlot = fkgS THEN IF s <> fkgUndoText THEN IF UCASE$(s) <> UCASE$(fkgUndoText) THEN fkgUndoSlot = 0
+    fkgUndid = 0
     FOR i = 1 TO fkgKeyN
         k = fkgKey(i): m = fkgKeyMod(i)
         caret = fkgsCaret(fkgS): a = fkgsAnchor(fkgS): b = caret
@@ -5168,6 +5273,7 @@ SUB fkEditKeys (s AS STRING, lines AS LONG, w AS LONG)
         IF moved <> 0 AND (m AND 1) = 0 THEN fkgsAnchor(fkgS) = fkgsCaret(fkgS)
         IF used THEN fkgKey(i) = 0: fkgCaretAt = fkgNow
     NEXT
+    IF fkgUndoSlot = fkgS THEN IF s <> fkgUndoText THEN fkgUndoText = s
 END SUB
 
 ' Moves the cursor of a text area with Home, End, Up, Down, PgUp or PgDn.

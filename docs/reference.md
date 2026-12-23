@@ -34,6 +34,7 @@ separated by `|`.
 | `FormTimer(seconds, [id$])` | -1 once every so many seconds |
 | `FormTextSize px` | the size of the text, and everything with it; 16 is normal |
 | `FormFont file$, [bold$]` | a font file, or `"builtin"` for the 8x16 screen font |
+| `FormYears era$, [firstDay$]` | the years that `DateBox` and `CalendarBox` show: `"BE"` is the Buddhist era of Thailand (2026 is 2569) with weeks from Monday, `"AD"` the Christian one with weeks from Sunday, as without it. `firstDay$` is `"Mon"` or `"Sun"`. The dates that the two give stay as they are: `"2026-12-31"` |
 | `FormWord word$, shown$` | another word for one that formkit shows: OK, Cancel, Yes, No, Open, Save, Choose, Name, Replace, the months, Sun to Sat |
 
 ## Layout
@@ -65,7 +66,7 @@ Widgets go down the window one below the other.
 | `NextTip text$` | shown when the mouse rests on it |
 | `NextHint text$` | grey text in an empty field |
 | `NextPassword` · `NextReadOnly` · `NextMaxLen n` | for text boxes |
-| `NextMask "(###) ###-####"` | `#` is a digit, `A` a letter, the rest is put in by itself |
+| `NextMask "(###) ###-####"` | `#` is a digit, `A` a letter, the rest is put in by itself, also digits: `"+66 ## ###"` |
 | `NextList "a\|b\|c"` | words to choose from while typing |
 | `NextAlign side$` · `NextColor ink~&` | for text: `"left"`, `"center"` or `"right"` |
 | `NextStyle style$` | see [Styles](#styles) |
@@ -153,7 +154,7 @@ column starts beside and below them.
 | | |
 |---|---|
 | `DO WHILE DialogOpen(title$, w, h)` ... `LOOP` | a window of your own over the others |
-| `DialogClose` | ends that loop; so do Esc and the cross |
+| `DialogClose` | ends that loop; so do Esc and the cross. Let `LOOP` end it: with `EXIT DO` right after it, the next `DialogOpen` with the same title in the same frame does not open |
 | `MsgBox title$, text$, [icon$]` | icon: `"info"`, `"ok"`, `"warning"`, `"error"`, `"question"` |
 | `AskBox(title$, text$, ["Yes\|No"], [icon$])` | the number of the button, or 0 |
 | `InputBox(title$, text$, [value$])` | a line of text |
@@ -195,7 +196,7 @@ the keyboard.
 
 | | |
 |---|---|
-| `FormTheme "dark"` | or `"light"` |
+| `FormTheme "dark", [accent~&]` | or `"light"`; `accent~&` is another colour for the main button and what is chosen |
 | `FormSetColor name$, ink~&` · `FormColor(name$)` | a colour of the theme: `back`, `face`, `ink`, `muted`, `line`, `accent`, `good` |
 | `FormStyle kind$, style$` | all widgets of a kind, such as `"Button"`; `"*"` is every widget. A second one changes only the parts it names |
 | `NextStyle style$` | one widget |
