@@ -1,7 +1,7 @@
 # formkit
 
 ทำโปรแกรมหน้าต่าง มีปุ่ม ช่องกรอก รายการ ต้นไม้ ตาราง กราฟ เมนู กล่องข้อความ และแอนิเมชัน ด้วยคำสั่ง BASIC ธรรมดาของ
-[QBNex](https://github.com/thirawat27/QBNex) เขียนด้วยภาษา QBNex ล้วน ไฟล์เดียว ไม่มีไลบรารีภายนอก
+[QBNex](https://github.com/thirawat27/QBNex) เขียนด้วยภาษา QBNex ล้วน ไม่ใช้ไลบรารีเนทีฟ
 ใช้ได้เหมือนกันบน Windows, Linux และ macOS
 
 [English](README.md)
@@ -30,29 +30,44 @@ qbit install formkit          # จากทะเบียนกลาง
 qbit install ./formkit        # หรือจากสำเนาของ repo นี้
 ```
 
-`qbit update formkit` อัปเดตเป็นรุ่นใหม่ ดู package อื่นได้ที่ [ทะเบียนของ qbit](https://github.com/thirawat27/qbit-registry)
+`qbit update formkit` อัปเดตเป็นรุ่นใหม่ package ที่ formkit ใช้จะติดตั้งมาให้เอง ได้แก่
+[siamtext](https://github.com/thirawat27/siamtext), [codemark](https://github.com/thirawat27/codemark) และ
+[dataframe](https://github.com/thirawat27/dataframe) ซึ่งใช้เฉพาะในโมดูลเสริม `formkit_more` กับ `formkit_extra`
+โปรแกรมที่ไม่ได้ import สองโมดูลนี้จะไม่มีส่วนเหล่านั้นติดไป
+ดู package อื่นได้ที่ [ทะเบียนของ qbit](https://github.com/thirawat27/qbit-registry)
 
 ## ตัวอย่าง
 
 <table align="center">
   <tr>
-    <td width="50%" align="center"><a href="docs/images/dashboard.png"><img src="docs/images/dashboard.png" width="100%" alt="dashboard"></a><br><b><a href="examples/dashboard.bas">dashboard</a></b><br>กราฟ ตาราง และธีมมืด</td>
-    <td width="50%" align="center"><a href="docs/images/shop.png"><img src="docs/images/shop.png" width="100%" alt="shop"></a><br><b><a href="examples/shop.bas">shop</a></b><br>ค้นหา เพิ่ม แก้ และลบรายการ</td>
+    <td width="50%" align="center"><a href="docs/images/catalog.png"><img src="docs/images/catalog.png" width="100%" alt="catalog"></a><br><b><a href="examples/catalog.bas">catalog</a></b><br>ทุกส่วนทีละหน้า พร้อมตัวแต่งธีม</td>
+    <td width="50%" align="center"><a href="docs/images/catalog-table.png"><img src="docs/images/catalog-table.png" width="100%" alt="catalog: ตาราง"></a><br><b><a href="examples/catalog.bas">catalog: ตาราง</a></b><br>เรียง ค้นหา ติ๊ก แบ่งหน้า และกราฟในช่อง</td>
   </tr>
   <tr>
+    <td width="50%" align="center"><a href="docs/images/catalog-charts.png"><img src="docs/images/catalog-charts.png" width="100%" alt="catalog: กราฟ"></a><br><b><a href="examples/catalog.bas">catalog: กราฟ</a></b><br>แท่งซ้อน จุด เรดาร์ แท่งเทียน แผนที่ความร้อน</td>
+    <td width="50%" align="center"><a href="docs/images/catalog-board.png"><img src="docs/images/catalog-board.png" width="100%" alt="catalog: กระดาน"></a><br><b><a href="examples/catalog.bas">catalog: กระดาน</a></b><br>การ์ดที่ลากข้ามคอลัมน์ได้</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/catalog-icons.png"><img src="docs/images/catalog-icons.png" width="100%" alt="catalog: ไอคอน"></a><br><b><a href="examples/catalog.bas">catalog: ไอคอน</a></b><br>ไอคอนของ Alovira 1,865 ตัว ค้นหาและคัดลอกชื่อได้</td>
+    <td width="50%" align="center"><a href="docs/images/dashboard.png"><img src="docs/images/dashboard.png" width="100%" alt="dashboard"></a><br><b><a href="examples/dashboard.bas">dashboard</a></b><br>กราฟและตารางจาก dataframe ในธีมมืด</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/shop.png"><img src="docs/images/shop.png" width="100%" alt="shop"></a><br><b><a href="examples/shop.bas">shop</a></b><br>ค้นหา แก้รายการ และขายด้วย QR พร้อมเพย์</td>
     <td width="50%" align="center"><a href="docs/images/notepad.png"><img src="docs/images/notepad.png" width="100%" alt="notepad"></a><br><b><a href="examples/notepad.bas">notepad</a></b><br>เมนู แถบเครื่องมือ ไฟล์ และกล่องถาม</td>
+  </tr>
+  <tr>
     <td width="50%" align="center"><a href="docs/images/calculator.png"><img src="docs/images/calculator.png" width="100%" alt="calculator"></a><br><b><a href="examples/calculator.bas">calculator</a></b><br>ปุ่มแต่งสีและใช้แป้นพิมพ์ได้</td>
-  </tr>
-  <tr>
     <td width="50%" align="center"><a href="docs/images/charts.png"><img src="docs/images/charts.png" width="100%" alt="gallery: กราฟ"></a><br><b><a href="examples/gallery.bas">gallery: กราฟ</a></b><br>แท่ง เส้น พื้นที่ วงกลม และวงแหวน</td>
+  </tr>
+  <tr>
     <td width="50%" align="center"><a href="docs/images/lists.png"><img src="docs/images/lists.png" width="100%" alt="gallery: รายการ"></a><br><b><a href="examples/gallery.bas">gallery: รายการ</a></b><br>รายการ ช่องติ๊ก ต้นไม้ และเมนู</td>
-  </tr>
-  <tr>
     <td width="50%" align="center"><a href="docs/images/input.png"><img src="docs/images/input.png" width="100%" alt="gallery: ช่องกรอก"></a><br><b><a href="examples/gallery.bas">gallery: ช่องกรอก</a></b><br>ข้อความ รูปแบบ วันที่ และสี</td>
-    <td width="50%" align="center"><a href="docs/images/tables.png"><img src="docs/images/tables.png" width="100%" alt="gallery: ตาราง"></a><br><b><a href="examples/gallery.bas">gallery: ตาราง</a></b><br>ตารางไว้ดูและตารางที่แก้ได้</td>
   </tr>
   <tr>
+    <td width="50%" align="center"><a href="docs/images/tables.png"><img src="docs/images/tables.png" width="100%" alt="gallery: ตาราง"></a><br><b><a href="examples/gallery.bas">gallery: ตาราง</a></b><br>ตารางไว้ดูและตารางที่แก้ได้</td>
     <td width="50%" align="center"><a href="docs/images/windows.png"><img src="docs/images/windows.png" width="100%" alt="gallery: หน้าต่าง"></a><br><b><a href="examples/gallery.bas">gallery: หน้าต่าง</a></b><br>กล่องถาม ไฟล์ และหน้าต่างย่อย</td>
+  </tr>
+  <tr>
     <td width="50%" align="center"><a href="docs/images/animation.png"><img src="docs/images/animation.png" width="100%" alt="gallery: แอนิเมชัน"></a><br><b><a href="examples/gallery.bas">gallery: แอนิเมชัน</a></b><br>การเลื่อน สไปรต์ และสัญลักษณ์กำลังทำงาน</td>
   </tr>
 </table>
@@ -80,7 +95,7 @@ Visual Basic อยู่ใน [docs/from-visual-basic.md](docs/from-visual-bas
 | `i = TreeBox(items$(), count, i)` | ต้นไม้ จำนวนช่องว่างหน้าข้อความคือระดับ |
 | `day$ = DateBox("วันที่", day$)` | เลือกวันจากปฏิทิน `FormYears "BE"` แสดงปี พ.ศ. |
 | `ink~& = ColorBox("สี", ink~&)` | เลือกสีจากจานสี |
-| `ChartBox "bar", "ม.ค.\|ก.พ.", "12\|18"` | กราฟ มี `line` `area` `pie` `ring` ด้วย |
+| `ChartBox "bar", "ม.ค.\|ก.พ.", "12\|18"` | กราฟ มี `line` `area` `pie` `ring` `stack` `hbar` `combo` `scatter` `radar` `candle` `heat` ด้วย |
 | `SELECT CASE ToolBar("new:ใหม่\|save:บันทึก")` | แถบปุ่มมีไอคอนใต้เมนู |
 | `page = SideBar("home:หน้าแรก\|chart:ยอดขาย", page)` | เมนูหน้าทางซ้าย |
 | `StatusBar "พร้อม\|บรรทัด 3"` | แถบสถานะด้านล่าง |
@@ -88,6 +103,24 @@ Visual Basic อยู่ใน [docs/from-visual-basic.md](docs/from-visual-bas
 | `SELECT CASE MenuBar("ไฟล์:ใหม่=Ctrl+N,-,ออก")` | ได้ `"ไฟล์:ใหม่"` เมื่อเลือกหรือกดคีย์ลัด |
 | `Label` `Heading` `SmallText` `Paragraph` | ข้อความ |
 | `PictureBox image&` · `ProgressBar .4` · `DividerLine` | รูป แถบความคืบหน้า เส้นคั่น |
+
+สำหรับโปรแกรมที่ใหญ่ขึ้น เพิ่มบรรทัด `'$IMPORT:'formkit_more'` แล้วใช้ได้:
+
+| | |
+|---|---|
+| **ปุ่ม** | `IconButton` `ToggleButton` `SegmentBar` `ButtonGroup` `SplitButton` `DropButton` `FloatButton` `ChipBox` `RatingBox` |
+| **ช่องกรอก** | `SearchBox` `PasswordBox` `TagBox` `FindComboBox` `MultiComboBox` `TimeBox` `DateRangeBox` `PinBox` `FileField` `DropArea` และ `NextState "error", text$` บอกว่ากรอกผิดตรงไหน |
+| **ปรับค่า** | `RangeBar` `TallSlider` `KnobBox` `ColorPicker` |
+| **ข้อมูล** | `DataBox` (เรียง ค้นหา ติ๊ก แบ่งหน้า มีแถบและป้ายในช่อง) `TreeTable` `CheckTreeBox` `PropertyBox` `TransferBox` `OrderBox` `KanbanBox` `MonthBox` |
+| **แสดงผล** | `StatCard` `Badge` `AvatarBox` `AlertBar` `ProgressRing` `GaugeBox` `SparkLine` `StepBar` `TimelineBox` `CrumbBar` `PageBar` `SkeletonBox` `EmptyBox` |
+| **ข้อความและรูป** | `MarkdownBox` `CodeView` `ImageView` `CarouselBox` |
+| **กล่องจัดวาง** | `CardBox` `AccordionBox` `TabStrip` `SplitBox` `WizardBox` `DrawerOpen` `PopoverOpen` `FootBox` |
+| **ทั้งโปรแกรม** | `CommandBox` (Ctrl+K) `Notify` `NoticeButton` `ToastBox` `ShortcutBox` |
+
+โปรแกรมที่ใช้แค่บางส่วนคอมไพล์เร็วขึ้นได้ด้วย[โมดูลที่เล็กกว่า](docs/reference.md#reference) เช่น `formkit_data`
+
+ส่วน `'$IMPORT:'formkit_extra'` มี `QrBox`, `BarcodeBox`, `PromptPayBox`, `ThaiText`, `FrameCells` และ `FrameChart` และ `'$IMPORT:'formkit_icons'`
+เพิ่ม[ไอคอน](docs/reference.md#more-icons)อีก 1,865 ตัว ใช้ได้ทุกที่ที่ใส่ชื่อไอคอน ทั้งยังนำ path ของไอคอน SVG ใดก็ได้มาใช้ได้
 
 ถามเรื่องวิดเจ็ตที่เพิ่งวาดได้ด้วย `IsChanged`, `IsEntered` (กด Enter หรือดับเบิลคลิก), `IsHovered`,
 `HeaderClicked`, `WidgetX`, `WidgetY`, `WidgetWidth`, `WidgetHeight` และ `SetFocus` ให้มันรับคีย์บอร์ด
@@ -137,6 +170,8 @@ PanelBox "รายละเอียด", 200   ' กล่องในคอ�
 PanelAt "รายละเอียด", 16, 60, 300, 400   ' กล่องตรงจุดที่กำหนด
 ScrollBox 200              ' ส่วนที่เลื่อนได้ จนถึง ScrollEnd
 ColumnAt 340, 60, 200      ' คอลัมน์ไม่มีกล่อง
+GridFit 220                ' formkit_more: กี่คอลัมน์ก็ได้เท่าที่พอดี จนถึง GridEnd
+FlowRow                    ' formkit_more: เรียงข้างกันเท่าที่พอดี จนถึง FlowEnd
 NextAt 10, 10, 120         ' วางตรงจุดนี้
 ```
 
@@ -180,9 +215,21 @@ END IF
 **ทั้งโปรแกรม**
 
 ```basic
-FormTheme "dark", _RGB32(0, 121, 107)     ' หรือ "light" ไม่ใส่สีหลักก็ได้
+FormTheme "dark", _RGB32(0, 121, 107)     ' ไม่ใส่สีหลักก็ได้
 FormStyle "*", "round:8"                  ' ทุกวิดเจ็ต
-FormStyle "Button", "fill:#FF8800 text:white border:none round:17"
+FormStyle "Button", "fill:#FF8800 text:white border:none round:17 hover.fill:#FFA940"
+FormDensity "compact"                     ' หรือ "normal", "roomy"
+```
+
+ธีมมี `light` `dark` `paper` `forest` `ocean` `rose` `night` `coal` และ `contrast`
+`FormSaveTheme` กับ `FormLoadTheme` เก็บหน้าตาทั้งหมดไว้ในไฟล์ แต่งและบันทึกได้จากตัวแต่งธีมใน `examples/catalog.bas`
+
+**เป็นกลุ่ม**
+
+```basic
+FormClass "danger", "fill:bad text:white border:none shadow:4 off.opacity:40"
+NextClass "danger"
+IF Button("ลบ") THEN ...
 ```
 
 **ตัวเดียว**
@@ -193,12 +240,14 @@ IF Button("ลบ") THEN ...
 ```
 
 ใช้ได้: `fill` พื้น, `text` ตัวหนังสือ, `border` ขอบ, `accent` สีเด่น, `muted` ชื่อช่อง, `good` สวิตช์,
-`round` ความมนของมุม, `font` (`normal` `bold` `small` `title`), `width`, `height`
+`round` ความมนของมุม, `font` (`normal` `bold` `small` `title`), `size` ขนาดตัวหนังสือ, `width`, `height`,
+`padding` ระยะด้านใน, `margin` ระยะรอบนอก, `shadow` เงา, `opacity` ความทึบ, `icon` ไอคอน
+และ[อื่นๆ](docs/reference.md#styles) ใส่ `hover.` `press.` `focus.` `on.` `off.` ไว้ข้างหน้าเพื่อใช้เฉพาะตอนนั้น
 สีเขียนเป็น `#RRGGBB`, `#RGB`, `white`, `black`, `none` หรือชื่อสีของธีม: `back` `face` `ink`
-`muted` `line` `accent` `good`
+`muted` `line` `accent` `good` `warn` `bad`
 
 **สร้างวิดเจ็ตของตัวเอง** `CustomBox` จองที่และดูแลเมาส์กับคีย์บอร์ดให้ ส่วนหน้าตาวาดเองด้วย `FormBox`,
-`FormLine`, `FormText` หรือคำสั่งวาดของ BASIC
+`FormLine`, `FormText` หรือคำสั่งวาดของ BASIC ส่วน `NextBare` ให้วิดเจ็ตตัวอื่นทำงานเหมือนเดิมแต่เราวาดหน้าตาเอง
 
 ```basic
 FUNCTION InkButton% (id$, ink~&)
@@ -213,6 +262,8 @@ END FUNCTION
 ## ภาษาไทย
 
 ข้อความเป็น UTF-8 สระและวรรณยุกต์อยู่ถูกที่ เคอร์เซอร์ไม่หยุดกลางตัวอักษร และตัดบรรทัดภาษาไทยได้
+ตารางที่เรียงชื่อไทยเรียงตามพจนานุกรม และ `ThaiText` ใน `formkit_extra` ตัดบรรทัดระหว่างคำ ไม่ตัดกลางคำ
+ตัวอักษรญี่ปุ่นและจีนใช้อีกฟอนต์ในเครื่อง หรือฟอนต์ที่บอกด้วย `FormSpareFont`
 บน Linux ต้องมีฟอนต์ไทย เช่น `fonts-noto-core` หรือ `fonts-thai-tlwg`
 
 คำอธิบายของทุกคำสั่งอยู่ใน [docs/reference.md](docs/reference.md) และตัวอย่างอยู่ใน `examples/`
@@ -222,11 +273,14 @@ END FUNCTION
 | ที่อยู่ | |
 |---|---|
 | `bas/formkit.bas` | ตัวโมดูล ทุกคำสั่งมีคำอธิบายอยู่ในไฟล์ |
+| `bas/formkit_more.bas` | โมดูลเสริม: วิดเจ็ตและการจัดวางเพิ่มเติม รวม `formkit_widgets`, `formkit_texts` และ `formkit_data` |
+| `bas/formkit_extra.bas` | โมดูลเสริม: รวม `formkit_codes` (QR บาร์โค้ด พร้อมเพย์), `formkit_thai` (การตัดคำไทย) และ `formkit_frames` (dataframe) |
+| `bas/formkit_icons.bas` | โมดูลเสริม: ไอคอนของ [Alovira](https://github.com/thirawat27/Alovira) สร้างด้วย `tools/icons.py` |
 | `docs/` | คู่มือคำสั่ง ตารางเทียบกับ Visual Basic และภาพ |
-| `examples/` | `hello`, `calculator`, `notepad`, `shop`, `dashboard` และ `gallery` (มีวิดเจ็ตทุกตัว) |
+| `examples/` | `hello`, `calculator`, `notepad`, `shop`, `dashboard`, `gallery` (วิดเจ็ตพื้นฐาน) และ `catalog` (วิดเจ็ตที่เหลือ) |
 | `tests/cases/` | โปรแกรมที่มีสคริปต์เมาส์กับคีย์บอร์ด และผลที่ต้องพิมพ์ออกมา |
 
-รันชุดทดสอบด้วยตัวรัน conformance ของ QBNex:
+รันชุดทดสอบด้วยตัวรัน conformance ของ QBNex หลัง `qbit install siamtext codemark dataframe qbtest`:
 `cargo run -p qbnex-conformance -- --cases <formkit>/tests/cases`
 
 ## สัญญาอนุญาต

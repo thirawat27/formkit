@@ -1,0 +1,117 @@
+waitfile fk_apps.1
+# tabs: go on, move one, close one
+key right
+wait 120
+keydown lctrl
+key right
+keyup lctrl
+wait 120
+key delete
+wait 120
+key f9
+waitfile fk_apps.2
+# a part of an accordion opens and closes
+key space
+wait 120
+key space
+wait 120
+key f9
+waitfile fk_apps.3
+# on, back is there too, then to the end
+key tab
+wait 120
+key enter
+wait 120
+key tab
+wait 120
+key enter
+wait 120
+key f9
+waitfile fk_apps.4
+# a drawer takes the keyboard; Esc closes it
+key space
+wait 120
+wait 400
+type Ann
+wait 120
+key esc
+wait 120
+wait 300
+key f9
+waitfile fk_apps.5
+# a popover: a click outside closes it
+key space
+wait 120
+wait 300
+mousemove 150 115
+wait 100
+click 1
+wait 120
+mousemove 400 400
+wait 100
+click 1
+wait 120
+wait 200
+key f9
+waitfile fk_apps.6
+# the menu by the keyboard: down to the one inside
+key down
+wait 120
+key right
+wait 120
+key down
+wait 120
+key enter
+wait 120
+key f9
+waitfile fk_apps.7
+# Ctrl+K, a word of the command, Enter
+keydown lctrl
+key k
+keyup lctrl
+wait 120
+wait 200
+type tw
+wait 120
+key enter
+wait 120
+key f9
+waitfile fk_apps.8
+# CommandOpen, and a command in Thai with the arrows
+wait 300
+key down
+wait 120
+key down
+wait 120
+key enter
+wait 120
+key f9
+waitfile fk_apps.9
+# fifty notices are kept; the bell shows them
+key space
+wait 120
+wait 400
+key esc
+wait 120
+wait 200
+key f9
+waitfile fk_apps.10
+# F8 is the button of the toast
+key f8
+wait 120
+key f9
+waitfile fk_apps.11
+# a list of shortcuts
+wait 300
+key esc
+wait 120
+wait 300
+key f9
+waitfile fk_apps.12
+# boxes in boxes
+wait 100
+key f9
+waitfile fk_apps.13
+# nonsense
+wait 50
+key f9

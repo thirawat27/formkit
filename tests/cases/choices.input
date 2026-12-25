@@ -1,0 +1,104 @@
+waitfile fk_choices.1
+# space on a button with an icon
+key space
+wait 120
+key f9
+waitfile fk_choices.2
+# Space and a click on a toggle
+key space
+wait 120
+mousemove 40 40
+wait 100
+click 1
+wait 120
+key f9
+waitfile fk_choices.3
+# the arrows of a segment bar, and a click
+key right
+wait 120
+key right
+wait 120
+key left
+wait 120
+mousemove 40 37
+wait 100
+click 1
+wait 120
+key f9
+waitfile fk_choices.4
+# Tab goes on to the next button of a group
+key right
+wait 120
+key space
+wait 120
+key f9
+waitfile fk_choices.5
+# the arrow part of a split button: Down opens its list
+key down
+wait 120
+key down
+wait 120
+key enter
+wait 120
+key f9
+waitfile fk_choices.6
+# a menu with a tick, a line and one inside
+key down
+wait 120
+key down
+wait 120
+key down
+wait 120
+key right
+wait 120
+key down
+wait 120
+key enter
+wait 120
+key f9
+waitfile fk_choices.7
+# Delete takes a chip away
+key right
+wait 120
+key delete
+wait 120
+key f9
+waitfile fk_choices.8
+# stars by key and mouse
+key right
+wait 120
+key right
+wait 120
+key 0
+wait 120
+key f9
+waitfile fk_choices.9
+# pages
+key left
+wait 120
+key end
+wait 120
+key f9
+waitfile fk_choices.10
+# a step that is done can be gone back to
+key left
+wait 120
+key f9
+waitfile fk_choices.11
+# crumbs
+key enter
+wait 120
+key f9
+waitfile fk_choices.12
+# a disabled one does nothing
+key right
+wait 120
+mousemove 40 37
+wait 100
+click 1
+wait 120
+key f9
+waitfile fk_choices.13
+# nothing in the lists
+wait 50
+key f9

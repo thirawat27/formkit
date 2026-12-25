@@ -20,4 +20,7 @@ FOR y = WidgetY TO WidgetY + WidgetHeight - 1
     NEXT
 NEXT
 IF dots > 300 THEN _ECHO "letters are drawn"
+FormSpareFont "none"
+IF FormCanShow("Hello กตัญญู") THEN _ECHO "Latin and Thai can be shown"
+IF FormCanShow("Hello ら") = 0 THEN _ECHO "kana need a font that has them"
 SYSTEM

@@ -1,0 +1,44 @@
+row 2 000000
+row 2 010000
+row 2 111111
+row 1 011111
+column 1 2
+column 2 1
+column 3 2
+heading 1
+row 5 ขา
+row 4 Apple
+row 6 cherry
+row 4 Apple
+row 3 banana
+row 6 cherry
+row 2 กา
+row 2 กา
+row 5 ขา
+multi 1 100000
+multi 3 111000
+multi 2 101000
+multi 5 000010
+ticks 11110
+ticks 00000
+order 2 1 2 item 2,item 1,item 3,item 4
+order 3 2 3 item 2,item 3,item 1,item 4
+order 3 4 3 item 2,item 3,item 4,item 1
+order 2 3 2 item 2,item 4,item 3,item 1
+order 1 2 1 item 4,item 2,item 3,item 1
+card 1 1 1 2|Plan|text|a
+card 3 0 0 2|Test
+card 1 0 0 2|Plan|text|a
+card 2 0 0 1|Milk
+card 4 2 4 3|Milk
+day 2026-03-01
+day 2026-02-22
+day 2026-02-27
+event 1
+menu 100
+property 2 Name
+property 3 130
+property 4 1
+big 99 row 4902 99
+big 999 row 4002 99
+bad 99 0 6 0 0[] 0

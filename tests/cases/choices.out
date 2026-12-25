@@ -1,0 +1,19 @@
+icon
+toggle 0
+toggle-1
+segment 0
+segment 1
+segment 2
+segment 1
+group Copy
+split Export
+drop Sub:Four
+chips red|blue 2
+stars 3
+stars 4
+stars 0
+page 2
+page 9
+step 2
+crumb 1
+bad 0 0 0 1 0 0

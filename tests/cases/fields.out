@@ -1,0 +1,26 @@
+found
+search []
+password [xy]
+tags [red]
+tags [red|blue]
+tags [red]
+days 100
+days 101
+fruit 2
+time 00:55
+time 01:55
+days 2026-04-11|2026-04-13
+range 30|80
+range 40|80
+tall 6
+tall 7
+tall 6
+knob 7
+knob 8
+pin [1234]
+ink FFFA0000
+ink FFF50000
+ink FF00FF00
+notes 5 101
+name [ok]
+//10|90/5|5/ 10 0/1234/ 0/||/no such file

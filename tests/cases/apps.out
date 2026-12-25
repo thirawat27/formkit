@@ -1,0 +1,21 @@
+tab 2 One|Two|Three 0 0 0
+tab 3 One|Three|Two 0 2 3
+tab 2 One|Three 3 0 0
+part 1
+part 0
+page 2
+drawer Ann
+inside
+popover closed
+menu File:Recent:b.txt
+command Print twice
+command พิมพ์
+notices 50
+looked at 0
+undo
+shortcuts closed
+left 10 68
+right-1
+card-1
+foot 364
+bad 0 1 3

@@ -1,0 +1,10 @@
+TAP version 13
+ok 1 - keys, wheel, click and typing
+ok 2 - what is kept
+ok 3 - soft changes arrive
+ok 4 - colours
+ok 5 - gradient
+ok 6 - polygon
+ok 7 - arc
+ok 8 - clipping
+1..8

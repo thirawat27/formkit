@@ -1,0 +1,141 @@
+waitfile fk_fields.1
+# typing in a search box, Esc clears it
+type ab
+wait 120
+key esc
+wait 120
+key f9
+waitfile fk_fields.2
+# a password
+type xy
+wait 120
+key f9
+waitfile fk_fields.3
+# Enter makes a tag, Backspace takes one away, a tag twice is one
+type red
+wait 120
+key enter
+wait 120
+type blue
+wait 120
+key enter
+wait 120
+type red
+wait 120
+key enter
+wait 120
+key backspace
+wait 120
+key f9
+waitfile fk_fields.4
+# Space opens a list with ticks
+key space
+wait 120
+key space
+wait 120
+key down
+wait 120
+key down
+wait 120
+key space
+wait 120
+key esc
+wait 120
+key f9
+waitfile fk_fields.5
+# a combo box that finds what is typed
+type man
+wait 120
+key enter
+wait 120
+key f9
+waitfile fk_fields.6
+# Up goes over midnight
+key up
+wait 120
+key up
+wait 120
+key f9
+waitfile fk_fields.7
+# a range of days with the calendar: a first and a last day
+key enter
+wait 120
+key right
+wait 120
+key enter
+wait 120
+key right
+wait 120
+key right
+wait 120
+key enter
+wait 120
+key f9
+waitfile fk_fields.8
+# the lower end, Tab or Space to the other
+key right
+wait 120
+key right
+wait 120
+key f9
+waitfile fk_fields.9
+# a slider that stands
+key up
+wait 120
+key up
+wait 120
+key down
+wait 120
+key f9
+waitfile fk_fields.10
+# a knob
+key right
+wait 120
+key up
+wait 120
+key f9
+waitfile fk_fields.11
+# a code: letters do not count
+type 1a2b34
+wait 120
+key f9
+waitfile fk_fields.12
+# the picker: darker, and then the number
+key down
+wait 120
+key down
+wait 120
+key tab
+wait 120
+type #00FF00
+wait 120
+key f9
+waitfile fk_fields.13
+# lines make the box higher
+type a
+wait 120
+key enter
+wait 120
+type b
+wait 120
+key enter
+wait 120
+type c
+wait 120
+key f9
+waitfile fk_fields.14
+# the message does not change how it works
+type ok
+wait 120
+key f9
+waitfile fk_fields.15
+# disabled
+type 12
+wait 120
+key enter
+wait 120
+key f9
+waitfile fk_fields.16
+# nonsense
+wait 50
+key f9

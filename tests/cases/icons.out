@@ -1,0 +1,22 @@
+relative ok
+more points ok
+numbers ok
+smooth cubic ok
+smooth ok
+arc flags ok
+stops at a fault ok
+no radius ok
+hole ok
+no hole ok
+shut to fill ok
+on top of a cut ok
+thick-1
+nothing 0 0
+same as its path-1
+formkit's own stays-1-1
+not one-1
+names 1888
+bell-off
+cloud-fog-solid|cloud-lightning-solid|cloud-rain-solid|cloud-snow-solid|cloud-solid|cloud-sun-solid
+[]
+tent|tent-solid

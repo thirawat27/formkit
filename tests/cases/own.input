@@ -1,0 +1,29 @@
+waitfile fk_own.1
+# up, up and down
+key up
+wait 120
+key up
+wait 120
+key down
+wait 120
+key f9
+waitfile fk_own.2
+# the wheel over it, and a click on it
+mousemove 100 40
+wait 120
+wheel -3
+wait 120
+mousemove 100 40
+wait 100
+click 1
+wait 120
+key f9
+waitfile fk_own.3
+# a letter
+type z
+wait 120
+key f9
+waitfile fk_own.4
+# nothing
+wait 50
+key f9

@@ -1,0 +1,272 @@
+waitfile fk_data.1
+# ticks: Space for the row, Ctrl+A for all, a click on a box
+key down
+wait 120
+key space
+wait 120
+keydown lctrl
+key a
+keyup lctrl
+wait 120
+mousemove 25 55
+wait 100
+click 1
+wait 120
+key f9
+waitfile fk_data.2
+# Ctrl+Right moves a column, a heading is dragged, an edge too
+key right
+wait 120
+keydown lctrl
+key right
+keyup lctrl
+wait 120
+mousemove 300 24
+wait 100
+mousedown 1
+wait 120
+mousemove 240 24
+wait 120
+mousemove 180 24
+wait 120
+mousemove 120 24
+wait 120
+mousemove 60 24
+wait 120
+mouseup 1
+wait 120
+mousemove 349 24
+wait 100
+mousedown 1
+wait 120
+mousemove 336 24
+wait 120
+mousemove 324 24
+wait 120
+mousemove 312 24
+wait 120
+mousemove 300 24
+wait 120
+mouseup 1
+wait 120
+mousemove 30 24
+wait 100
+click 1
+wait 120
+key f9
+waitfile fk_data.3
+# sorted by the numbers up and down, then by the Thai names
+key right
+wait 120
+key right
+wait 120
+keydown lctrl
+key up
+keyup lctrl
+wait 120
+key home
+wait 120
+keydown lctrl
+key down
+keyup lctrl
+wait 120
+key home
+wait 120
+key end
+wait 120
+key left
+wait 120
+keydown lctrl
+key up
+keyup lctrl
+wait 120
+key home
+wait 120
+key down
+wait 120
+key down
+wait 120
+key down
+wait 120
+key f9
+waitfile fk_data.4
+# a word that is in three rows
+mousemove 100 28
+wait 100
+click 1
+wait 120
+type no
+wait 120
+key tab
+wait 120
+key down
+wait 120
+key down
+wait 120
+key f9
+waitfile fk_data.5
+# a range with Shift, one more with Ctrl; the second page has rows 5 and 6
+mousemove 50 55
+wait 100
+click 1
+wait 120
+keydown lshift
+wait 60
+mousemove 50 110
+wait 100
+click 1
+wait 100
+keyup lshift
+wait 120
+keydown lctrl
+wait 60
+mousemove 50 82
+wait 100
+click 1
+wait 100
+keyup lctrl
+wait 120
+key tab
+wait 120
+key right
+wait 120
+keydown lshift
+key tab
+keyup lshift
+wait 120
+key down
+wait 120
+key f9
+waitfile fk_data.6
+# no rows
+key down
+wait 120
+key f9
+waitfile fk_data.7
+# a tick on a part ticks all in it; a closed part
+key right
+wait 120
+key down
+wait 120
+key space
+wait 120
+key down
+wait 120
+key space
+wait 120
+key up
+wait 120
+key left
+wait 120
+key f9
+waitfile fk_data.8
+# Ctrl+Down moves a row, the mouse too
+keydown lctrl
+key down
+keyup lctrl
+wait 120
+keydown lctrl
+key down
+keyup lctrl
+wait 120
+mousemove 60 120
+wait 100
+mousedown 1
+wait 120
+mousemove 60 97
+wait 120
+mousemove 60 75
+wait 120
+mousemove 60 52
+wait 120
+mousemove 60 30
+wait 120
+mouseup 1
+wait 120
+key f9
+waitfile fk_data.9
+# cards by key and by mouse
+keydown lctrl
+key right
+keyup lctrl
+wait 120
+key down
+wait 120
+key up
+wait 120
+mousemove 60 60
+wait 100
+mousedown 1
+wait 120
+mousemove 127 95
+wait 120
+mousemove 195 130
+wait 120
+mousemove 262 165
+wait 120
+mousemove 330 200
+wait 120
+mouseup 1
+wait 120
+key f9
+waitfile fk_data.10
+# the arrows go over the end of the month
+key right
+wait 120
+key up
+wait 120
+mousemove 315 286
+wait 100
+click 1
+wait 120
+key f9
+waitfile fk_data.11
+# items go to the other list and back
+key down
+wait 120
+key enter
+wait 120
+key down
+wait 120
+key f9
+waitfile fk_data.12
+# a row with a number and one with a tick
+key tab
+wait 120
+type Name
+wait 120
+key tab
+wait 120
+key up
+wait 120
+key tab
+wait 120
+key space
+wait 120
+key f9
+waitfile fk_data.13
+# five thousand rows in the order of the numbers
+key right
+wait 120
+key right
+wait 120
+keydown lctrl
+key down
+keyup lctrl
+wait 120
+key home
+wait 120
+key pgdn
+wait 120
+key f9
+waitfile fk_data.14
+# disabled
+key down
+wait 120
+key space
+wait 120
+key f9
+waitfile fk_data.15
+# nonsense
+wait 50
+key f9

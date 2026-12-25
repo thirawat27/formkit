@@ -1,0 +1,54 @@
+waitfile fk_opened.ready
+wait 100
+# open the list, End, Enter
+key space
+wait 150
+key end
+wait 150
+key enter
+wait 150
+# open the list, Home, Enter
+key space
+wait 150
+key home
+wait 150
+key enter
+wait 150
+# open the list, PgDn, Enter
+key space
+wait 150
+key pgdn
+wait 150
+key enter
+wait 150
+# open the list, PgDn, Enter
+key space
+wait 150
+key pgdn
+wait 150
+key enter
+wait 150
+# open the list, PgUp, Enter
+key space
+wait 150
+key pgup
+wait 150
+key enter
+wait 150
+# the same in the menu
+mousemove 25 16
+click 1
+wait 200
+key end
+wait 150
+key enter
+wait 200
+# the same in the menu
+mousemove 25 16
+click 1
+wait 200
+key home
+wait 150
+key enter
+wait 200
+key f9

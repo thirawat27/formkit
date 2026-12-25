@@ -1,0 +1,19 @@
+plain 76 34 FF112233
+by id 60 34 FF00AA00
+two classes 150 34 FFAA0000
+disabled 60 34 FF777777
+own style wins 60 34 FF0000AA
+unknown class 68 34 FF112233
+odd words 64 34 FF161C40
+height 34
+compact 28
+roomy 42
+set 40
+odd-1 0
+set-1 FF010203 21-1
+save-1
+load-1-1
+no file 0 0-1
+nonsense 0 FF010203
+empty 0-1
+lists 0 1 3[]

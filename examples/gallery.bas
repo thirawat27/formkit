@@ -90,6 +90,7 @@ RETURN
 InputPage:
 RowOf 2
 PanelBox "Text", SpaceBelow
+ScrollBox SpaceBelow
     NextHint "First and last name"
     who$ = TextBox("Name", who$)
     RowOf 2
@@ -107,8 +108,10 @@ PanelBox "Text", SpaceBelow
     IF PrimaryButton("Save") THEN Toast "Saved " + who$
     NextDisabled
     IF Button("Disabled") THEN Toast "Never shown"
+ScrollEnd
 PanelEnd
 PanelBox "Values", SpaceBelow
+ScrollBox SpaceBelow
     qty = NumberBox("Quantity", qty, 0, 99)
     day$ = DateBox("Date", day$)
     ink~& = ColorBox("Colour", ink~&)
@@ -118,17 +121,18 @@ PanelBox "Values", SpaceBelow
     NextIcon "info"
     Label "A label with an icon"
     IF LinkText("A link to click") THEN Toast "Clicked"
-    Paragraph "A paragraph is broken into lines that fit the panel. Text is UTF-8: English, ภาษาไทย."
+    Paragraph "A paragraph is broken into lines that fit the panel. Text is UTF-8: café, naïve, 5 €."
+ScrollEnd
 PanelEnd
 RETURN
 
 ChoicePage:
 RowOf 2
 PanelBox "Choices", SpaceBelow
+ScrollBox SpaceBelow
     agree = CheckBox("I agree", agree)
     news = SwitchBox("Send me news", news)
     DividerLine
-    RowOf 3
     size = RadioButton("Small", size, 1)
     size = RadioButton("Medium", size, 2)
     size = RadioButton("Large", size, 3)
@@ -139,6 +143,7 @@ PanelBox "Choices", SpaceBelow
         fast = CheckBox("Faster start", fast)
         quiet = CheckBox("No sounds", quiet)
     END IF
+ScrollEnd
 PanelEnd
 PanelBox "Calendar", SpaceBelow
     day$ = CalendarBox(day$)

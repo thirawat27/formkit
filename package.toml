@@ -1,13 +1,27 @@
 [package]
 name = "formkit"
-version = "0.1.1"
+version = "1.0.0"
 description = "Windows with buttons, text boxes, lists, trees, tables, charts, menus, dialogs and animation, as plain BASIC statements"
 license = "MIT"
 repository = "https://github.com/thirawat27/formkit"
 homepage = "https://github.com/thirawat27/formkit"
 keywords = ["gui", "forms", "widgets", "ui"]
-qbnex = ">=2.6.2"
+qbnex = ">=2.7.0"
 abi = 1
 
 [modules]
 formkit = "bas/formkit.bas"
+formkit_more = "bas/formkit_more.bas"
+formkit_widgets = "bas/formkit_widgets.bas"
+formkit_texts = "bas/formkit_texts.bas"
+formkit_data = "bas/formkit_data.bas"
+formkit_extra = "bas/formkit_extra.bas"
+formkit_codes = "bas/formkit_codes.bas"
+formkit_thai = "bas/formkit_thai.bas"
+formkit_frames = "bas/formkit_frames.bas"
+formkit_icons = "bas/formkit_icons.bas"
+
+[dependencies]
+siamtext = "^1.0.0"
+codemark = "^1.0.0"
+dataframe = "^1.0.0"

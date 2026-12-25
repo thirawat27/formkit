@@ -1,0 +1,70 @@
+waitfile fk_bars.1
+# a button that fits
+mousemove 40 53
+wait 100
+click 1
+wait 120
+key f9
+waitfile fk_bars.2
+# the first one behind the dots
+mousemove 236 53
+wait 100
+click 1
+wait 120
+key down
+wait 120
+key enter
+wait 120
+key f9
+waitfile fk_bars.3
+# over the line to one with only an icon
+mousemove 236 53
+wait 100
+click 1
+wait 120
+key down
+wait 120
+key down
+wait 120
+key enter
+wait 120
+key f9
+waitfile fk_bars.4
+# with the mouse beside the menu nothing is chosen
+mousemove 236 53
+wait 100
+click 1
+wait 120
+mousemove 20 250
+wait 100
+click 1
+wait 120
+key f9
+waitfile fk_bars.5
+# Down is for the open menu, F5 and Ctrl+S are for the program
+mousemove 30 15
+wait 100
+click 1
+wait 120
+key down
+wait 120
+key f5
+wait 120
+keydown lctrl
+key s
+keyup lctrl
+wait 120
+key down
+wait 120
+key enter
+wait 120
+key f9
+waitfile fk_bars.6
+# the menu is closed: Down is for the program
+key down
+wait 120
+key f9
+waitfile fk_bars.7
+# the font
+wait 50
+key f9
