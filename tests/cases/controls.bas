@@ -27,7 +27,11 @@ DO WHILE FormOpen
     NextAt 430, 110, 200
     NextMask "(###) AA-#": NextId "mask"
     m$ = TextBox("", m$)
-    IF IsChanged THEN _ECHO "mask " + m$
+    IF IsChanged THEN
+        _ECHO "mask " + m$
+        masks = masks + 1 ' the next key waits for this file: two in one frame would be one change
+        OPEN "formkit_controls.mask" + LTRIM$(STR$(masks)) FOR OUTPUT AS #1: CLOSE #1
+    END IF
     NextAt 430, 160, 200
     NextList "Apple|Apricot|Banana": NextId "fruit"
     f$ = TextBox("", f$)
@@ -44,4 +48,5 @@ DO WHILE FormOpen
     IF frames = 3 THEN OPEN "formkit_controls.ready" FOR OUTPUT AS #1: CLOSE #1
 LOOP
 KILL "formkit_controls.ready"
+FOR i = 1 TO masks: KILL "formkit_controls.mask" + LTRIM$(STR$(i)): NEXT
 SYSTEM

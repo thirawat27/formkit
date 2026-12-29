@@ -67,19 +67,19 @@ mousemove 480 127
 click 1
 wait 100
 type 1
-wait 100
+waitfile formkit_controls.mask1
 type 2
-wait 100
+waitfile formkit_controls.mask2
 type 3
-wait 100
+waitfile formkit_controls.mask3
 type a
-wait 100
+waitfile formkit_controls.mask4
 type 9
 wait 100
 type b
-wait 100
+waitfile formkit_controls.mask5
 type 7
-wait 200
+waitfile formkit_controls.mask6
 mousemove 480 177
 click 1
 wait 100
